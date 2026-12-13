@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 3**
+**Current step: Step 4**
 
 ## How to use this file
 
@@ -100,22 +100,24 @@ Branch: `step/03-ci-baseline` · Commit: `ci: add github actions for lint, typec
   - Prettier parsed both YAML files (`format:check` ok). `actionlint` is not installed, so it was not run. Local commands all pass.
 - [ ] Verify (human, after pushing the branch): the PR shows a green `verify` check. Then do H2
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`8705b34 ci: add github actions for lint, typecheck, test and build` in `git log`)
 
 ## Step 4: Contracts package
 
 Reads: `specs/contracts/spec.md`, `design.md` sections 3.7, 3.3, D8, D9
 Branch: `step/04-contracts` · Commit: `feat(contracts): add zod event schemas, typed emit/on and remote module types`
 
-- [ ] 4.1 `packages/contracts` (`@mp/contracts`) with Zod schemas for all events in design 3.7 (include the optional `session:*` events)
-- [ ] 4.2 Envelope `{ v, ...payload }`, `emit`, `on`, `configureContracts({ onInvalid })`, inferred TypeScript types
-- [ ] 4.3 `remotes.ts` with exposed-module types (design 3.3), shared `Product` and `CartItem` schemas
-- [ ] 4.4 `@mp/contracts/react` subpath with `useEvent` (React as a peer dependency)
-- [ ] 4.5 Vitest tests: valid and invalid payloads per event; `emit` throws in development and reports in production mode; `on` drops invalid events and calls `onInvalid`; unsubscribe; unknown `v`
+- [x] 4.1 `packages/contracts` (`@mp/contracts`) with Zod schemas for all events in design 3.7 (include the optional `session:*` events)
+- [x] 4.2 Envelope `{ v, ...payload }`, `emit`, `on`, `configureContracts({ onInvalid })`, inferred TypeScript types
+- [x] 4.3 `remotes.ts` with exposed-module types (design 3.3), shared `Product` and `CartItem` schemas
+- [x] 4.4 `@mp/contracts/react` subpath with `useEvent` (React as a peer dependency)
+- [x] 4.5 Vitest tests: valid and invalid payloads per event; `emit` throws in development and reports in production mode; `on` drops invalid events and calls `onInvalid`; unsubscribe; unknown `v`
   - Step 1 review note: `turbo.json` has `^build` only for `build` (it was removed from `lint`, `typecheck` and `test` on purpose). If consumers of `@mp/contracts` need built `dist/` or declarations for `typecheck` or `test`, add `dependsOn: ["^build"]` back for those tasks and say so in the report.
-- [ ] Verify: `pnpm --filter @mp/contracts test` passes; the package has no dependency on Sentry and none on React except the optional subpath
-- [ ] Verify: `pnpm lint`, `typecheck`, `test`, `build` pass (CI-equivalent)
-- [ ] Report presented
+  - Step 4 result: not needed. `@mp/contracts` is an internal source package (no build step, like `@mp/config`), so consumers typecheck and test against `src/` directly. `turbo.json` is unchanged and `pnpm build` runs no task for the package.
+- [x] Verify: `pnpm --filter @mp/contracts test` passes; the package has no dependency on Sentry and none on React except the optional subpath
+  - Verified: no `sentry` string in the package. `react` and `msw` are optional peer dependencies, used only by the subpaths `@mp/contracts/remotes` (type imports, erased at build) and `@mp/contracts/react`. The root entry imports neither. Revision 2: `remotes.ts` moved out of the root entry into the `./remotes` subpath (review finding), so an app without `msw` can still typecheck against the root.
+- [x] Verify: `pnpm lint`, `typecheck`, `test`, `build` pass (CI-equivalent)
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 5: UI package
