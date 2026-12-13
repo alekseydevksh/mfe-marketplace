@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 0**
+**Current step: Step 1**
 
 ## How to use this file
 
@@ -42,22 +42,22 @@ Branch: `step/00-stack-preflight` · Commit: `docs: add stack verification repor
   - Proposed in `docs/stack-verification.md` section 6. The human approved them and they were applied to the `design.md` Decision log (and section 4: ESLint 10).
 - [x] Verify: `docs/stack-verification.md` lists exact versions to pin; no application code was added to the repo
 - [x] Report presented (with proposed branch, commit message, PR text)
-- [ ] Committed by human
+- [x] Committed by human (`fd2db51 docs: add stack verification report` in `git log`)
 
 ## Step 1: Repository bootstrap
 
 Reads: `project.md`, `design.md` sections 4 and 5
 Branch: `step/01-bootstrap` · Commit: `chore: bootstrap pnpm and turborepo monorepo`
 
-- [ ] 1.1 Extend the existing `.gitignore` if needed (it already covers `.DS_Store`, node_modules, dist, .turbo, `.env*` except examples, test-results, playwright-report), and add `.editorconfig`, `.prettierrc`, `.nvmrc`, `.npmrc` using the versions from `docs/stack-verification.md`
-- [ ] 1.2 Root `package.json` (private, `packageManager` pinned, scripts `build`, `dev`, `lint`, `typecheck`, `test`, `format`) and `pnpm-workspace.yaml` (`apps/*`, `packages/*`)
+- [x] 1.1 Extend the existing `.gitignore` if needed (it already covers `.DS_Store`, node_modules, dist, .turbo, `.env*` except examples, test-results, playwright-report), and add `.editorconfig`, `.prettierrc`, `.nvmrc`, `.npmrc` using the versions from `docs/stack-verification.md`
+- [x] 1.2 Root `package.json` (private, `packageManager` pinned, scripts `build`, `dev`, `lint`, `typecheck`, `test`, `format`) and `pnpm-workspace.yaml` (`apps/*`, `packages/*`)
   - Step 0 note: use the exact pins from `docs/stack-verification.md`: Node 24 (`.nvmrc`: `24`), `packageManager: pnpm@12.21.0`, TypeScript 6.0.3 (not 7; typescript-eslint does not support 7). See the design.md Decision log, 2026-12-13.
-- [ ] 1.3 `turbo.json` with tasks and dependency order (`build` depends on `^build`), caching on
-- [ ] 1.4 `tsconfig.base.json` (strict, `moduleResolution: bundler`, `jsx: react-jsx`, `noUncheckedIndexedAccess`)
-- [ ] 1.5 `README.md` stub (title, "work in progress", link to `openspec/README.md`) and `LICENSE` (MIT)
-- [ ] 1.6 Confirm the provided files are in place: `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`, `.github/pull_request_template.md`, `openspec/`
-- [ ] Verify: `pnpm install` works and `pnpm turbo run build` runs (even with nothing to build)
-- [ ] Report presented
+- [x] 1.3 `turbo.json` with tasks and dependency order (`build` depends on `^build`), caching on
+- [x] 1.4 `tsconfig.base.json` (strict, `moduleResolution: bundler`, `jsx: react-jsx`, `noUncheckedIndexedAccess`)
+- [x] 1.5 `README.md` stub (title, "work in progress", link to `openspec/README.md`) and `LICENSE` (MIT)
+- [x] 1.6 Confirm the provided files are in place: `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`, `.github/pull_request_template.md`, `openspec/`
+- [x] Verify: `pnpm install` works and `pnpm turbo run build` runs (even with nothing to build)
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 2: Shared config package
