@@ -272,6 +272,7 @@ Env vars (Rsbuild exposes `PUBLIC_*` to the client):
 | `PUBLIC_SENTRY_ENV` | shell | `development`, `demo` |
 | `PUBLIC_ENABLE_DEBUG` | shell | Shows error-trigger buttons on `/about` |
 | `PUBLIC_APP_VERSION`, `PUBLIC_GIT_SHA` | all apps | Injected at build time from package.json and git |
+| `PUBLIC_ASSET_PREFIX` | all apps (production builds) | Absolute URL prefix for the app's assets, set per deployment (gotcha 11). Unset in dev |
 | `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | CI only | Source map upload. Never committed |
 
 ---
@@ -471,3 +472,9 @@ Append entries here when a decision changes or a new one is made. Newest last. F
 - Reason: with a dynamic `remotes.json` the host does not use generated types (D7), and the remote build otherwise emits `@mf-types.zip` and extra output.
 - Alternatives considered: keep generation as an extra check (noisier builds, no benefit now).
 - Affects: D7, section 7 gotcha 10, Step 2.
+
+### 2026-12-13, Step 2: Add `eslint-plugin-simple-import-sort`
+- Decision: add `eslint-plugin-simple-import-sort` 14.0.0 to `@mp/config` for import and export ordering. It replaces the core `sort-imports` rule in the shared ESLint base.
+- Reason: task 2.2 asks for import ordering, and core ESLint rules cannot sort by path group. The plugin has no peer conflicts (`eslint >=5`) and the human approved it.
+- Alternatives considered: core `sort-imports` only (no grouping); `eslint-plugin-import-x` (larger, resolver setup, overlaps with `eslint-plugin-boundaries`).
+- Affects: section 4 (ESLint plugins), Step 2.
