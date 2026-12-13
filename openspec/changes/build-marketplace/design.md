@@ -314,8 +314,7 @@ Use the latest stable versions at implementation time and verify config against 
 ├─ .changeset/
 ├─ .github/
 │  ├─ workflows/ci.yml
-│  ├─ dependabot.yml
-│  └─ pull_request_template.md
+│  └─ dependabot.yml
 ├─ openspec/                       this spec (project, WORKFLOW, specs, changes)
 ├─ docs/
 │  ├─ stack-verification.md        Step 0 output: pinned versions and compatibility findings
@@ -478,3 +477,9 @@ Append entries here when a decision changes or a new one is made. Newest last. F
 - Reason: task 2.2 asks for import ordering, and core ESLint rules cannot sort by path group. The plugin has no peer conflicts (`eslint >=5`) and the human approved it.
 - Alternatives considered: core `sort-imports` only (no grouping); `eslint-plugin-import-x` (larger, resolver setup, overlaps with `eslint-plugin-boundaries`).
 - Affects: section 4 (ESLint plugins), Step 2.
+
+### 2026-12-13, Step 3: No pull request template, no README badge yet
+- Decision: the repository has no `.github/pull_request_template.md`, and the "Pull request template" requirement is removed from `specs/ci/spec.md`. The agent prints the pull request text at the end of each Step Report and the human pastes it. The README gets no CI badge until there is real functionality (Step 23).
+- Reason: the human prefers to receive the PR text per step instead of a generic checklist. The checklist items stay covered by the Step Report and `WORKFLOW.md`.
+- Alternatives considered: keep the template (rejected by the human).
+- Affects: `specs/ci/spec.md`, section 5 file tree, Step 3 (3.6), `WORKFLOW.md` (the "Pull request text" part of the Step Report replaces the template).
