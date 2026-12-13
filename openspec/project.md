@@ -56,7 +56,7 @@ A small marketplace storefront built as micro-frontends. It shows how micro-fron
 - Repository `mfe-marketplace`, package scope `@mp/*`, dev ports 3000 (shell), 3001 (header), 3002 (catalog), 3003 (cart).
 - Language: code, docs, commits and PR text in English.
 - Commits: Conventional Commits, scope is the app or package.
-- Branching: short-lived branch per step `step/NN-slug`, one pull request per step, squash or rebase merge into `main`. The human creates branches, commits and pushes.
+- Branching: short-lived branch per step `step/NN-slug`, one pull request per step, squash or rebase merge into `main`. The agent creates the step branch; the human commits and pushes.
 - Money is stored as integer cents.
 - Dates in ISO 8601.
 

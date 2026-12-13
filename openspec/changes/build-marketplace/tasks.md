@@ -17,7 +17,8 @@
 
 ## Human-only tasks (the agent cannot do these)
 
-- [ ] H1. Create the GitHub repository `mfe-marketplace` and run `git init`, set `origin`, make the initial commit of the spec pack on `main` (before Step 0)
+- [x] H1. Create the GitHub repository `mfe-marketplace` and run `git init`, set `origin`, make the initial commit of the spec pack on `main` (before Step 0)
+  - Verified by the agent (read-only): `git log` shows `60a1e0e chore: add openspec brief, agent rules and stop hook` and `git remote -v` shows `origin`.
 - [ ] H2. After the first green CI run (Step 3): enable branch protection on `main` using `docs/ci.md`
 - [ ] H3. Before Step 17: create a Sentry project and put the DSN into your local `.env` (optional; the app works without it)
 - [ ] H4. Before Step 21: create four Cloudflare Pages projects and add environment variables as described in `docs/deployment.md`
@@ -30,14 +31,17 @@
 Reads: `design.md` sections 2 and 4, `project.md`
 Branch: `step/00-stack-preflight` · Commit: `docs: add stack verification report`
 
-- [ ] 0.1 Look up the current stable version of every tool in `design.md` section 4 (Node LTS, pnpm, Turborepo, TypeScript, React, React Router, Rsbuild, `@module-federation/enhanced`, `@module-federation/rsbuild-plugin`, TanStack Query, Zustand, Zod, MSW, `@sentry/react`, `@sentry/cli`, Changesets, ESLint, typescript-eslint, `eslint-plugin-boundaries`, Vitest, Testing Library, Playwright)
-- [ ] 0.2 Verify compatibility from official docs: Rsbuild with the Module Federation plugin and React; runtime API (`init`, `registerRemotes`, `loadRemote`) and the manifest name; async bootstrap requirement; React Router data router used from a remote under a host router; `msw` as a shared singleton; ESLint flat config with `eslint-plugin-boundaries`; Sentry source map upload with debug IDs; Changesets with private packages
-- [ ] 0.3 Build a throwaway prototype **outside the repository** (a temp folder): one host and one remote, remote loaded at runtime from a `remotes.json`. Record what worked and what did not. Do not copy it into the repo
-- [ ] 0.4 Review decisions D1 to D19 in `design.md`: for each, write "confirmed" or "challenge" with evidence
-- [ ] 0.5 Write `docs/stack-verification.md`: pinned versions table, compatibility findings, deviations from `design.md`, open questions, prototype notes
-- [ ] 0.6 If any decision must change: propose an entry for the "Decision log" in `design.md` and ask the human before editing decisions
-- [ ] Verify: `docs/stack-verification.md` lists exact versions to pin; no application code was added to the repo
-- [ ] Report presented (with proposed branch, commit message, PR text)
+- [x] 0.1 Look up the current stable version of every tool in `design.md` section 4 (Node LTS, pnpm, Turborepo, TypeScript, React, React Router, Rsbuild, `@module-federation/enhanced`, `@module-federation/rsbuild-plugin`, TanStack Query, Zustand, Zod, MSW, `@sentry/react`, `@sentry/cli`, Changesets, ESLint, typescript-eslint, `eslint-plugin-boundaries`, Vitest, Testing Library, Playwright)
+- [x] 0.2 Verify compatibility from official docs: Rsbuild with the Module Federation plugin and React; runtime API (`init`, `registerRemotes`, `loadRemote`) and the manifest name; async bootstrap requirement; React Router data router used from a remote under a host router; `msw` as a shared singleton; ESLint flat config with `eslint-plugin-boundaries`; Sentry source map upload with debug IDs; Changesets with private packages
+  - Ticked after the human agreed to defer two parts. Verified by running: Rsbuild + Module Federation + React, runtime API and manifest name, React Router data router from a remote, `msw` sharing, ESLint flat config with boundaries, Changesets with private packages. Deferred by agreement with the human: Sentry source map `inject` and `upload` with debug IDs (moved to Step 17, needs a token for `upload`), and the failure without async bootstrap (skipped on purpose; the pattern is mandatory anyway). See `docs/stack-verification.md` section 9.
+- [x] 0.3 Build a throwaway prototype **outside the repository** (a temp folder): one host and one remote, remote loaded at runtime from a `remotes.json`. Record what worked and what did not. Do not copy it into the repo
+- [x] 0.4 Review decisions D1 to D19 in `design.md`: for each, write "confirmed" or "challenge" with evidence
+  - All 19 are in `docs/stack-verification.md` section 5: 9 confirmed, 1 partly confirmed (D2: pnpm yes, Turborepo not checked), 2 challenged (D12, D13), and 7 marked "not checked" because Step 0 has no way to test them (D5, D8, D10, D11, D14, D16, D18). That is 19. The human accepted these as deferred. Where each is first checked: D2 Turborepo Step 1, D5 no step (design rationale only), D8 Step 4, D10 and D11 Steps 12 and 19, D14 Step 17, D16 Step 5, D18 Steps 3 and 21.
+- [x] 0.5 Write `docs/stack-verification.md`: pinned versions table, compatibility findings, deviations from `design.md`, open questions, prototype notes
+- [x] 0.6 If any decision must change: propose an entry for the "Decision log" in `design.md` and ask the human before editing decisions
+  - Proposed in `docs/stack-verification.md` section 6. The human approved them and they were applied to the `design.md` Decision log (and section 4: ESLint 10).
+- [x] Verify: `docs/stack-verification.md` lists exact versions to pin; no application code was added to the repo
+- [x] Report presented (with proposed branch, commit message, PR text)
 - [ ] Committed by human
 
 ## Step 1: Repository bootstrap
@@ -47,6 +51,7 @@ Branch: `step/01-bootstrap` · Commit: `chore: bootstrap pnpm and turborepo mono
 
 - [ ] 1.1 Extend the existing `.gitignore` if needed (it already covers `.DS_Store`, node_modules, dist, .turbo, `.env*` except examples, test-results, playwright-report), and add `.editorconfig`, `.prettierrc`, `.nvmrc`, `.npmrc` using the versions from `docs/stack-verification.md`
 - [ ] 1.2 Root `package.json` (private, `packageManager` pinned, scripts `build`, `dev`, `lint`, `typecheck`, `test`, `format`) and `pnpm-workspace.yaml` (`apps/*`, `packages/*`)
+  - Step 0 note: use the exact pins from `docs/stack-verification.md`: Node 24 (`.nvmrc`: `24`), `packageManager: pnpm@12.21.0`, TypeScript 6.0.3 (not 7; typescript-eslint does not support 7). See the design.md Decision log, 2026-12-13.
 - [ ] 1.3 `turbo.json` with tasks and dependency order (`build` depends on `^build`), caching on
 - [ ] 1.4 `tsconfig.base.json` (strict, `moduleResolution: bundler`, `jsx: react-jsx`, `noUncheckedIndexedAccess`)
 - [ ] 1.5 `README.md` stub (title, "work in progress", link to `openspec/README.md`) and `LICENSE` (MIT)
@@ -62,7 +67,10 @@ Branch: `step/02-shared-config` · Commit: `chore(config): add shared ts, eslint
 
 - [ ] 2.1 `packages/config` (`@mp/config`): tsconfig presets (`react-app`, `library`)
 - [ ] 2.2 ESLint 9 flat config base: typescript-eslint, react-hooks, import ordering, Prettier compatibility
+  - Step 0 note: use ESLint 10 and the pinned versions from `docs/stack-verification.md` (see the design.md Decision log, 2026-12-13).
 - [ ] 2.3 Rsbuild helper: CORS enabled, `source.include` for workspace packages, `PUBLIC_*` env, defines for `PUBLIC_APP_VERSION` and `PUBLIC_GIT_SHA`
+  - Step 0 note (second): production remotes need an absolute `output.assetPrefix` from an env var (for example `PUBLIC_ASSET_PREFIX`), and `server.cors` must be an origin allowlist, not `true` (design.md section 7, items 11 and 13).
+  - Step 0 note: also turn off Module Federation type generation (`dts`) in this helper (design.md Decision log, 2026-12-13).
 - [ ] 2.4 Root `eslint.config.mjs` using the base config; root Vitest setup (workspace mode)
 - [ ] Verify: `pnpm lint` and `pnpm typecheck` run through Turborepo and pass
 - [ ] Report presented
@@ -120,6 +128,7 @@ Branch: `step/06-shell-skeleton` · Commit: `feat(shell): add host app with layo
 Plan mode: yes
 
 - [ ] 6.1 `apps/shell`: Rsbuild + React + TypeScript, async bootstrap (`index.ts` imports `./bootstrap`), Module Federation host config with `shared` as in design 6.1 and no static remotes
+  - Step 0 note: React Router 8. Import `RouterProvider` from `react-router/dom` and `createBrowserRouter` from `react-router` (design.md section 7, item 14). Do not mix development and production builds of the shell and a remote when testing (item 12).
 - [ ] 6.2 Layout: skip link, header slot placeholder, `main`, footer, toast host (subscribes to `ui:toast`, renders `ToastView`)
 - [ ] 6.3 `createBrowserRouter`: `/` redirect to `/catalog`, placeholder pages for `/catalog/*`, `/cart/*`, `/about`, Not Found; SPA history fallback; dev port 3000
 - [ ] 6.4 `public/remotes.json` with local manifest URLs (not used yet); `configureContracts` with a console-warning `onInvalid`
@@ -149,7 +158,9 @@ Reads: `design.md` 6.2, D12
 Branch: `step/08-boundaries` · Commit: `chore(lint): enforce module boundaries between apps and packages`
 
 - [ ] 8.1 Configure `eslint-plugin-boundaries` (flat config): element types `shell`, `remote` apps, `package-config`, `package-contracts`, `package-ui`
+  - Step 0 note: boundaries 7 needs the `import/resolver` node setting with TypeScript extensions and uses the `boundaries/dependencies` rule (design.md section 7, item 16).
 - [ ] 8.2 Rules: apps do not import other apps; remotes do not import remote specifiers (`header/*`, `catalog/*`, `cart/*`) other than their own; packages do not import apps
+  - Step 0 note: keep `no-restricted-imports` for app package names next to boundaries, and add a fixture that imports an app by its workspace name (`@mp/catalog`). Boundaries alone does not catch it.
 - [ ] 8.3 `docs/boundaries.md` with the rules and an example violation
 - [ ] 8.4 Fixture files that violate each rule (excluded from normal lint) and `pnpm lint:boundaries-check` that asserts ESLint reports errors for them
 - [ ] 8.5 Add `lint:boundaries-check` to the CI `verify` job
@@ -169,6 +180,7 @@ Branch: `step/09-catalog-scaffold` · Commit: `feat(catalog): add catalog remote
 - [ ] 9.4 Shell: start MSW before render when `PUBLIC_ENABLE_MOCKS` is true, load `./mocks` from each remote, register handlers; add `mockServiceWorker.js` to the shell `public`; `msw` as a shared singleton
 - [ ] 9.5 Shell route `/catalog/*` renders `catalog/Routes` through `RemoteBoundary` (a temporary list of titles is enough)
 - [ ] 9.6 Unit tests for handler filtering, sorting, pagination and the API client
+- [ ] 9.7 Re-check D13 with the real handlers: test `msw` not shared (remove it from `shared` in the shell and catalog) and record the decision (keep or drop `msw` from shared) in the design.md Decision log
 - [ ] Verify: `/catalog` in the shell shows titles from the mocked API; the catalog runs alone on port 3002
 - [ ] Verify: CI-equivalent commands pass
 - [ ] Report presented
@@ -284,6 +296,7 @@ Plan mode: yes
 - [ ] 17.3 Debug section on `/about` (only when `PUBLIC_ENABLE_DEBUG=true`) with a `./DebugCrash` component exposed by each remote
 - [ ] 17.4 `scripts/sentry-upload.mjs`: per app `sentry-cli sourcemaps inject` and `upload` with env vars only; enable source maps in production builds
 - [ ] 17.5 `docs/adr/0005-sentry-in-federated-apps.md`
+- [ ] 17.6 Carried over from Step 0 (item 0.2): run `sentry-cli sourcemaps inject` on a built app first and confirm debug IDs appear in the JS files, then run `upload` with a real token (H3). Record the result in the ADR
 - [ ] Verify: without a DSN nothing is sent and nothing breaks; with a DSN (H3), a crash in the catalog debug component produces an event tagged `remote=catalog` (state clearly if you could not check this)
 - [ ] Verify: no token or DSN is committed; CI-equivalent commands pass
 - [ ] Report presented
@@ -347,6 +360,7 @@ Plan mode: yes
 - [ ] 21.1 `public/_headers` in each remote: `Access-Control-Allow-Origin: *`, long immutable cache for hashed assets, `no-cache` for `mf-manifest.json` and `meta.json`
 - [ ] 21.2 Shell: `_headers` with `no-cache` for `remotes.json` and `index.html`; `_redirects` with `/* /index.html 200`
 - [ ] 21.3 Production `remotes.json` pointing to the deployed manifest URLs, selected by environment (not baked into the shell build)
+  - Step 0 note: each remote's production build must set `PUBLIC_ASSET_PREFIX` (its own deployed URL), otherwise the manifest `publicPath` is relative and the shell cannot load it (design.md section 7, item 11).
 - [ ] 21.4 Build commands and output directories per app documented; env vars (`PUBLIC_ENABLE_MOCKS=true`, Sentry vars) documented, no tokens committed
 - [ ] 21.5 `docs/deployment.md`: how to create the four projects (H4), how to verify independence (change the catalog, only the catalog redeploys, reload the shell and see the change), how to roll back one remote
 - [ ] Verify: production builds run locally with the production `remotes.json` pointed at local preview servers; CI-equivalent commands pass

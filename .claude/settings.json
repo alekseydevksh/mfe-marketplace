@@ -27,7 +27,10 @@
       "WebFetch(domain:nodejs.org)",
       "WebFetch(domain:docs.github.com)",
       "WebFetch(domain:developers.cloudflare.com)",
-      "WebFetch(domain:github.com)"
+      "WebFetch(domain:github.com)",
+      "Bash(git branch:*)",
+      "Bash(git switch:*)",
+      "Bash(git checkout:*)"
     ],
     "deny": [
       "Bash(git add:*)",
@@ -37,15 +40,23 @@
       "Bash(git reset:*)",
       "Bash(git rebase:*)",
       "Bash(git merge:*)",
-      "Bash(git checkout:*)",
-      "Bash(git switch:*)",
       "Bash(git stash:*)",
       "Bash(git clean:*)",
       "Bash(gh pr:*)",
       "Bash(gh release:*)",
       "Bash(pnpm publish:*)",
       "Read(./.env)",
-      "Read(./.env.*)"
+      "Read(./.env.*)",
+      "Bash(git checkout -f:*)",
+      "Bash(git checkout --force:*)",
+      "Bash(git checkout -- :*)",
+      "Bash(git checkout .:*)",
+      "Bash(git switch -f:*)",
+      "Bash(git switch --force:*)",
+      "Bash(git switch --discard-changes:*)",
+      "Bash(git branch -D:*)",
+      "Bash(git branch -d:*)",
+      "Bash(git branch --delete:*)"
     ]
   },
   "hooks": {

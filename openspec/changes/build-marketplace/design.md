@@ -111,7 +111,7 @@ Each decision records what was chosen, why it fits this project, what was reject
 - **Decision:** a mocked API in the browser through a service worker, in development and in the live demo.
 - **Why:** realistic network behavior (latency, errors, status codes) with no backend to host. Each remote owns the handlers of its domain, which mirrors team ownership.
 - **Alternatives:** json-server (needs a process); MirageJS (in-app, less realistic network); a real backend (out of scope).
-- **Cost:** `msw` must be a shared singleton, and the worker belongs to the shell's origin.
+- **Cost:** `msw` is kept as a shared singleton for now (Step 9 re-checks whether it is needed), and the worker belongs to the shell's origin.
 - **Revisit when:** a real backend is added.
 
 ### D14. Sentry initialized once in the shell, tags per remote
@@ -156,7 +156,7 @@ Each decision records what was chosen, why it fits this project, what was reject
 
 ### D19. A human-reviewed AI workflow; the human commits
 
-- **Decision:** an AI agent implements one step at a time, reports and stops; the human reviews, commits and pushes. The agent cannot change git state (enforced by permission rules in `.claude/settings.json`).
+- **Decision:** an AI agent implements one step at a time, reports and stops; the human reviews, commits and pushes. The agent can create the step branch but cannot stage, commit or push (enforced by permission rules in `.claude/settings.json`).
 - **Why:** reviewable, small changes; the human understands every line that enters the history; quality gates (CI, boundaries, tests) catch mistakes.
 - **Alternatives:** the agent commits and opens PRs on its own (faster, less control); no AI (slower).
 - **Cost:** slower than autonomous operation. That is intentional.
@@ -289,7 +289,7 @@ Use the latest stable versions at implementation time and verify config against 
 - MSW (browser worker for the app, `msw/node` for tests)
 - Sentry (`@sentry/react`) and `@sentry/cli` for source maps
 - Changesets
-- ESLint 9 flat config, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-boundaries`, Prettier
+- ESLint 10 flat config, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-boundaries`, Prettier
 - Vitest and Testing Library, Playwright
 - GitHub Actions for CI, Cloudflare Pages for deployment (Vercel or Netlify are equivalent alternatives)
 - CSS Modules plus CSS variables (design tokens). No CSS-in-JS.
@@ -309,7 +309,7 @@ Use the latest stable versions at implementation time and verify config against 
 ├─ tsconfig.base.json
 ├─ eslint.config.mjs
 ├─ .nvmrc  .npmrc  .gitignore  .editorconfig  .prettierrc
-├─ .claude/settings.json           permission rules (agent cannot change git state)
+├─ .claude/settings.json           permission rules (agent creates branches only; no add, commit or push)
 ├─ .changeset/
 ├─ .github/
 │  ├─ workflows/ci.yml
@@ -351,7 +351,7 @@ Each app has: `rsbuild.config.ts`, `src/index.ts` (async bootstrap: `import('./b
 ### 6.1 Module Federation
 
 - Every app (host or remote) uses the async bootstrap pattern: `index.ts` only does `import('./bootstrap')`. Otherwise shared modules fail to initialize.
-- `shared` (singleton, `requiredVersion` from package.json, no eager): `react`, `react-dom`, `react-router`, `msw`. `msw` must be shared so handlers created in a remote work with the worker created in the shell.
+- `shared` (singleton, `requiredVersion` from package.json, no eager): `react`, `react-dom`, `react-router`, `msw`. `msw` stays shared until Step 9 tests the not-shared variant (the Step 0 prototype worked either way).
 - Not shared on purpose (variant 2 in ADR 0003): `@tanstack/react-query`, `zustand`, `zod`, `@mp/ui`, `@mp/contracts`. Each remote bundles its own copy, which makes contract and design-system version drift real and visible.
 - All remotes must use the same React major. The shell warns in the console if a remote fails the version check.
 - Dev servers must allow cross-origin requests (CORS) so the shell on port 3000 can load remotes from other ports.
@@ -414,11 +414,19 @@ Each app has: `rsbuild.config.ts`, `src/index.ts` (async bootstrap: `import('./b
 3. Workspace packages resolve outside the app root. Without `source.include`, TypeScript sources from `packages/*` are not transpiled.
 4. Dev CORS: remotes need `Access-Control-Allow-Origin` in dev and in production (Cloudflare `_headers`).
 5. Caching: if `mf-manifest.json` or `remotes.json` is cached, the shell loads stale remotes after a deploy.
-6. MSW: one service worker per origin and scope. Do not register workers from remotes while embedded. Share `msw` as a singleton.
+6. MSW: one service worker per origin and scope. Do not register workers from remotes while embedded. Share `msw` as a singleton until Step 9 re-checks it.
 7. Sentry: do not call `init` in remotes. Tag errors by remote instead.
 8. SPA routing on static hosting needs a fallback (`/* /index.html 200`) for the shell. Remotes are not navigated directly, they only serve assets.
 9. `cart:add` can be emitted before CartService is ready if the shell initializes it late. The shell must `await` CartService init before rendering routes.
 10. Module Federation with a dynamic `remotes.json` loses build-time type generation. Types come from `@mp/contracts/remotes`.
+11. A production remote needs an absolute `output.assetPrefix` (set per deployment, for example from `PUBLIC_ASSET_PREFIX`). Without it the manifest has a relative `publicPath`, the shell asks its own origin for the remote's JS and gets HTML (`Unexpected token '<'`, `#RUNTIME-001`).
+12. Never mix a development build with a production build of React across the shell and a remote. A dev remote under a production shell failed with `dispatcher.getOwner is not a function`. Local checks must use the same mode for all apps.
+13. The Module Federation plugin warns when `server.cors` is `true`. Use an allowlist: `server.cors: { origin: [...] }`.
+14. React Router 8: `RouterProvider` is imported from `react-router/dom`; `react-router-dom` no longer exists. `createBrowserRouter` is still imported from `react-router`.
+15. `@testing-library/react` needs `@testing-library/dom` installed explicitly.
+16. `eslint-plugin-boundaries` 7 needs `'import/resolver': { node: { extensions: ['.js', '.jsx', '.ts', '.tsx'] } }`, uses the `boundaries/dependencies` rule with `policies`, and does not classify imports by workspace package name. Keep `no-restricted-imports` for app package names.
+
+See `docs/stack-verification.md` for the evidence behind items 11 to 16.
 
 ---
 
@@ -434,4 +442,32 @@ Append entries here when a decision changes or a new one is made. Newest last. F
 - Affects: D?, files, steps
 ```
 
-_(no entries yet; Step 0 may add the first ones)_
+### 2026-12-13, Step 0: Pin TypeScript 6.0.3
+- Decision: use TypeScript 6.0.3, not 7.
+- Reason: `typescript-eslint` 8.75.0 declares `typescript >=4.8.4 <6.1.0`, so it does not install with TypeScript 7 (npm registry peer range). See `docs/stack-verification.md`.
+- Alternatives considered: TypeScript 7 without type-aware lint (loses lint rules); the `@typescript/typescript6` compatibility package (extra moving part).
+- Affects: section 4, Steps 1 and 2. Revisit when `typescript-eslint` supports TypeScript 7.
+
+### 2026-12-13, Step 0: Current majors of the tooling
+- Decision: use ESLint 10 (flat config), React Router 8, Rsbuild 2 and MSW 3, and pin the exact versions from `docs/stack-verification.md`. Node 24 LTS (`.nvmrc`: `24`).
+- Reason: these are the current stable majors. Peer ranges and the prototype agree. Node 24 is what was tested; Node 26 is also LTS but was not run.
+- Alternatives considered: older majors (more written guidance, no benefit); Node 26 (newer, untested here).
+- Affects: section 4 (ESLint 9 becomes ESLint 10), D6 (`RouterProvider` comes from `react-router/dom`), D13, Steps 1, 2 and 6.
+
+### 2026-12-13, Step 0: Keep `no-restricted-imports` next to boundaries
+- Decision: Step 8 keeps `no-restricted-imports` patterns for app package names (`@mp/shell`, `@mp/header`, `@mp/catalog`, `@mp/cart`) in addition to `eslint-plugin-boundaries`, and `lint:boundaries-check` covers the workspace-name case. `eslint-plugin-boundaries` 7 needs `'import/resolver': { node: { extensions: [...] } }` and uses the `boundaries/dependencies` rule.
+- Reason: in the prototype, a relative cross-app import was reported but an import by workspace name (a pnpm symlink in `node_modules`) was not.
+- Alternatives considered: boundaries alone (leaves a gap); dependency-cruiser (another tool).
+- Affects: D12, section 6.2, Step 8.
+
+### 2026-12-13, Step 0: `msw` stays shared until Step 9
+- Decision: keep `msw` in the shared singleton list (D13, section 6.1). Step 9 tests the not-shared variant with the real mock setup and decides then.
+- Reason: in the prototype the mock worked with `msw` shared and not shared, so the requirement is unproven, but sharing costs nothing.
+- Alternatives considered: remove it from `shared` now (unproven for the real handlers).
+- Affects: D13, section 6.1, Step 9.
+
+### 2026-12-13, Step 0: Turn off federated type generation
+- Decision: the shared Rsbuild helper in `@mp/config` (Step 2) turns off Module Federation type generation (`dts`) for apps. Types for remotes stay hand-written in `@mp/contracts/remotes`.
+- Reason: with a dynamic `remotes.json` the host does not use generated types (D7), and the remote build otherwise emits `@mf-types.zip` and extra output.
+- Alternatives considered: keep generation as an extra check (noisier builds, no benefit now).
+- Affects: D7, section 7 gotcha 10, Step 2.

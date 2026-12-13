@@ -6,7 +6,7 @@ This is the process for every step. It is deliberately slow and reviewable. The 
 
 1. **Spec first.** Behavior is defined in `openspec/specs/`, design in `design.md`. Code follows them. If code and spec must differ, change the spec explicitly.
 2. **One step, then stop.** The agent never chains steps.
-3. **The human owns git.** The agent never stages, commits, pushes, tags or opens pull requests. It proposes the exact text and commands; the human runs them.
+3. **The human owns commits.** The agent creates the step branch, but never stages, commits, pushes, tags or opens pull requests. It proposes the exact text and commands; the human runs them.
 4. **Evidence over claims.** A checkbox is ticked only after the check was actually run.
 5. **Stay traceable.** Every non-obvious choice is traceable to a decision in `design.md` or a new decision-log entry.
 
@@ -17,6 +17,7 @@ This is the process for every step. It is deliberately slow and reviewable. The 
 - Read `CLAUDE.md`, `project.md`, `design.md`, the specs the step lists under "Reads", and the step in `tasks.md`.
 - Run `git status` and `git log --oneline -n 10` (read-only). If the previous step's commit is visible in `git log`, tick its "Committed by human" box. If there are uncommitted changes from the previous step, stop and tell the human.
 - If this is the first run, the current step is Step 0.
+- Create the step branch from `main` (`git switch -c step/NN-slug`, name from `tasks.md`) before you change any file. If you are not on `main` or the branch already exists, stop and tell the human.
 
 ### 2. Plan (short)
 
@@ -89,13 +90,12 @@ Keep the report scannable. Use exactly these sections.
 ### Review before commit
 Run `/code-review` on the working tree (a fresh context reviews the diff; the author does not review its own work). Fix real findings, then commit.
 
-### Proposed git commands (I ran none of them)
+### Proposed git commands (I only created the branch)
 branch:  step/NN-slug
 commit:  <type(scope): subject>
 
 <optional body, wrapped at 72 chars, explaining the why>
 
-git switch -c step/NN-slug
 git add -A
 git commit -m "<subject>" -m "<body>"
 git push -u origin step/NN-slug
@@ -128,7 +128,7 @@ Step 0 verifies the chosen stack against current reality (versions, compatibilit
 
 ## What the agent must not do
 
-- Run `git add`, `commit`, `push`, `tag`, `reset`, `rebase`, `merge`, `checkout`, `switch`, `stash`, `clean`, or use `gh pr` and `gh release`.
+- Run `git add`, `commit`, `push`, `tag`, `reset`, `rebase`, `merge`, `stash`, `clean`, delete branches, force a branch switch, or use `gh pr` and `gh release`. Creating and switching branches is allowed, for the current step only.
 - Continue to the next step without the human's go-ahead.
 - Tick a checkbox for work that was not run or verified.
 - Disable, skip or loosen a lint rule, a test, a CI check or the Stop hook to get green.
@@ -141,8 +141,7 @@ Step 0 verifies the chosen stack against current reality (versions, compatibilit
 For every step:
 
 ```
-# run /code-review in Claude Code first, fix real findings
-git switch -c step/NN-slug      # branch name from the report
+# the agent already created the step branch; run /code-review in Claude Code first, fix real findings
 git add -A
 git commit -m "..."             # message from the report
 git push -u origin step/NN-slug

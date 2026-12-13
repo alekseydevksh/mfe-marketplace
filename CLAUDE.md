@@ -18,7 +18,7 @@ If these files disagree with each other, stop and ask. Do not pick silently.
 ## Hard rules
 
 1. **One step at a time.** Do only the current step from `tasks.md`. Never start the next step on your own.
-2. **Never change git state.** Do not run `git add`, `commit`, `push`, `tag`, `reset`, `rebase`, `merge`, `checkout`, `switch`, `stash` or `clean`, and do not use `gh pr` or `gh release`. The human commits and pushes. Read-only git (`status`, `diff`, `log`, `show`) is fine.
+2. **Limited git.** You may create and switch branches (`git switch -c`, `git switch`, `git checkout -b`, `git branch`), and only for the branch of the current step: create `step/NN-slug` from `main` before you change files. Do not run `git add`, `commit`, `push`, `tag`, `reset`, `rebase`, `merge`, `stash` or `clean`, do not delete branches or force-switch, and do not use `gh pr` or `gh release`. The human stages, commits and pushes. Read-only git (`status`, `diff`, `log`, `show`) is fine.
 3. **Stop after every step** and present the Step Report described in `openspec/WORKFLOW.md`, including a proposed branch name, commit message and PR text. Then wait.
 4. **Tick checkboxes in `tasks.md` only for work you verified** by running it. Never tick on intention.
 5. **Check current official docs before writing config** for Rsbuild, Module Federation, React Router, TanStack Query, Zustand, Zod, MSW, Sentry, Changesets, ESLint plugins, Vitest, Playwright, GitHub Actions. Training data may be outdated. If the docs differ from the spec, follow the docs and report it as a deviation.
