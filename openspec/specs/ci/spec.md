@@ -54,10 +54,3 @@ The `main` branch SHALL be protected: changes only through pull requests, requir
 #### Scenario: Red CI
 - **WHEN** a required check fails
 - **THEN** the merge button is disabled
-
-### Requirement: Pull request template
-The repository SHALL have a pull request template with a checklist (CI green, tasks ticked, manual checks, no secrets, decision log updated, changeset added).
-
-#### Scenario: New PR
-- **WHEN** a PR is opened
-- **THEN** the description is pre-filled with the checklist

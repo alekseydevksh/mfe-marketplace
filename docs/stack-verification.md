@@ -15,34 +15,34 @@ Evidence levels used in this file:
 
 Versions are the latest stable on the npm registry on 2026-12-13. Pin exact versions in `package.json` (no `^`) and let Dependabot propose updates.
 
-| Tool | Pin | Evidence | Note |
-|---|---|---|---|
-| Node | 24.x LTS (`.nvmrc`: `24`) | Ran (24.22.2) | Node 26 is also LTS now (26.15.0). Everything I ran used 24. Chosen by the human. |
-| pnpm | `packageManager: pnpm@12.21.0` | Ran (12.21.0) | This is the tested version. 12.29.0 is newer and was not run. Update it later through Dependabot, with CI as the check. |
-| Turborepo (`turbo`) | 2.11.14 | Not checked | First used in Step 1. |
-| TypeScript | **6.0.3** (not 7) | Ran, Docs | TypeScript 7.0.2 is the latest, but `typescript-eslint` 8.75.0 requires `<6.1.0`. See deviation 1. |
-| React, React DOM | 19.3.1 | Ran | `@types/react` 19.3.3, `@types/react-dom` 19.3.0 |
-| React Router | 8.5.4 | Ran | Needs Node >=22.22 and React >=19.2.7. See deviation 2. |
-| Rsbuild (`@rsbuild/core`) | 2.3.10 | Ran | Needs Node ^20.19 or >=22.12. |
-| `@rsbuild/plugin-react` | 2.1.1 | Ran | Peer `@rsbuild/core` ^2. |
-| `@module-federation/enhanced` | 2.9.7 | Ran | Peer typescript up to ^7. |
-| `@module-federation/rsbuild-plugin` | 2.9.7 | Ran | Peer `@rsbuild/core` ^1.3.21 or ^2. |
-| TanStack Query (`@tanstack/react-query`) | 5.108.7 | Peers | Peer React ^18 or ^19. Not run. |
-| Zustand | 5.1.0 | Peers | Not run. |
-| Zod | 4.6.7 | Ran | Used `z.object`, `z.literal`, `z.email()`. See finding 11. |
-| MSW | 3.0.10 | Ran | ESM only, Node >=22.12, TypeScript >=5.9. See finding 7. |
-| `@sentry/react` | 11.27.0 | Peers, Docs | Peer `react-router` 6, 7 or 8. `init` and source map upload not run. |
-| `@sentry/cli` | 4.8.0 | Ran (help only) | Has `sourcemaps inject` and `upload`. No upload was run (needs a token). |
-| Changesets (`@changesets/cli`) | 3.2.0 | Ran | See finding 9. |
-| ESLint | **10.17.0** (spec says 9) | Ran | See deviation 3. |
-| `typescript-eslint` | 8.75.0 | Ran | Peer ESLint ^8.57, ^9 or ^10; TypeScript `>=4.8.4 <6.1.0`. |
-| `eslint-plugin-react-hooks` | 7.1.1 | Ran | Flat config: `reactHooks.configs.flat.recommended`. |
-| `eslint-plugin-boundaries` | 7.4.5 | Ran | New rule API. See finding 6. |
-| Prettier | 3.10.2 | Not checked | First used in Step 1. |
-| Vitest | 5.1.2 | Ran | Pulls Vite 8.4.2 as a peer. |
-| `@testing-library/react` | 16.3.3 | Ran | Needs `@testing-library/dom` 10.4.2 as a peer. |
-| jsdom | 31.2.0 | Ran | |
-| Playwright (`@playwright/test`) | 1.66.0 | Ran (library only) | I launched the system Chrome with `playwright@1.66.0`. The test runner was not used. |
+| Tool                                     | Pin                            | Evidence           | Note                                                                                                                    |
+| ---------------------------------------- | ------------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Node                                     | 24.x LTS (`.nvmrc`: `24`)      | Ran (24.22.2)      | Node 26 is also LTS now (26.15.0). Everything I ran used 24. Chosen by the human.                                       |
+| pnpm                                     | `packageManager: pnpm@12.21.0` | Ran (12.21.0)      | This is the tested version. 12.29.0 is newer and was not run. Update it later through Dependabot, with CI as the check. |
+| Turborepo (`turbo`)                      | 2.11.14                        | Not checked        | First used in Step 1.                                                                                                   |
+| TypeScript                               | **6.0.3** (not 7)              | Ran, Docs          | TypeScript 7.0.2 is the latest, but `typescript-eslint` 8.75.0 requires `<6.1.0`. See deviation 1.                      |
+| React, React DOM                         | 19.3.1                         | Ran                | `@types/react` 19.3.3, `@types/react-dom` 19.3.0                                                                        |
+| React Router                             | 8.5.4                          | Ran                | Needs Node >=22.22 and React >=19.2.7. See deviation 2.                                                                 |
+| Rsbuild (`@rsbuild/core`)                | 2.3.10                         | Ran                | Needs Node ^20.19 or >=22.12.                                                                                           |
+| `@rsbuild/plugin-react`                  | 2.1.1                          | Ran                | Peer `@rsbuild/core` ^2.                                                                                                |
+| `@module-federation/enhanced`            | 2.9.7                          | Ran                | Peer typescript up to ^7.                                                                                               |
+| `@module-federation/rsbuild-plugin`      | 2.9.7                          | Ran                | Peer `@rsbuild/core` ^1.3.21 or ^2.                                                                                     |
+| TanStack Query (`@tanstack/react-query`) | 5.108.7                        | Peers              | Peer React ^18 or ^19. Not run.                                                                                         |
+| Zustand                                  | 5.1.0                          | Peers              | Not run.                                                                                                                |
+| Zod                                      | 4.6.7                          | Ran                | Used `z.object`, `z.literal`, `z.email()`. See finding 11.                                                              |
+| MSW                                      | 3.0.10                         | Ran                | ESM only, Node >=22.12, TypeScript >=5.9. See finding 7.                                                                |
+| `@sentry/react`                          | 11.27.0                        | Peers, Docs        | Peer `react-router` 6, 7 or 8. `init` and source map upload not run.                                                    |
+| `@sentry/cli`                            | 4.8.0                          | Ran (help only)    | Has `sourcemaps inject` and `upload`. No upload was run (needs a token).                                                |
+| Changesets (`@changesets/cli`)           | 3.2.0                          | Ran                | See finding 9.                                                                                                          |
+| ESLint                                   | **10.17.0** (spec says 9)      | Ran                | See deviation 3.                                                                                                        |
+| `typescript-eslint`                      | 8.75.0                         | Ran                | Peer ESLint ^8.57, ^9 or ^10; TypeScript `>=4.8.4 <6.1.0`.                                                              |
+| `eslint-plugin-react-hooks`              | 7.1.1                          | Ran                | Flat config: `reactHooks.configs.flat.recommended`.                                                                     |
+| `eslint-plugin-boundaries`               | 7.4.5                          | Ran                | New rule API. See finding 6.                                                                                            |
+| Prettier                                 | 3.10.2                         | Not checked        | First used in Step 1.                                                                                                   |
+| Vitest                                   | 5.1.2                          | Ran                | Pulls Vite 8.4.2 as a peer.                                                                                             |
+| `@testing-library/react`                 | 16.3.3                         | Ran                | Needs `@testing-library/dom` 10.4.2 as a peer.                                                                          |
+| jsdom                                    | 31.2.0                         | Ran                |                                                                                                                         |
+| Playwright (`@playwright/test`)          | 1.66.0                         | Ran (library only) | I launched the system Chrome with `playwright@1.66.0`. The test runner was not used.                                    |
 
 ## 2. Compatibility findings
 
@@ -88,27 +88,27 @@ What was checked, how, and the result.
 
 "Confirmed" means no evidence against it. "Not checked" means Step 0 had no way to test it.
 
-| Decision | Result | Evidence |
-|---|---|---|
-| D1 Use micro-frontends | Confirmed | Prototype shows composition and failure isolation. |
-| D2 pnpm + Turborepo | Confirmed for pnpm, Turborepo not checked | pnpm workspaces worked in the prototype. Turborepo is first used in Step 1. |
-| D3 Module Federation 2.0 | Confirmed | Findings 1, 2, 4, 5. |
-| D4 Rsbuild | Confirmed (Rsbuild 2) | Finding 1. |
-| D5 No Next.js | Not checked | No evidence gathered in this step. |
-| D6 React Router in the shell | Confirmed | Finding 4. |
-| D7 Runtime registry | Confirmed | Finding 2. Gotcha 1 (absolute `assetPrefix`) applies. |
-| D8 Events and URL contracts | Not checked | Events are built in Step 4. |
-| D9 Zod with a versioned envelope | Confirmed for the library | Finding 11. Events are built in Step 4. |
-| D10 Query and Zustand per remote | Not checked | Peers only. |
-| D11 Headless `CartService` | Not checked | Exposed modules are loadable (`./mocks` was loaded as a non-UI module). |
-| D12 ESLint boundaries | **Challenge** | Plugin API changed (finding 6). Workspace-name imports are not caught by `boundaries`. |
-| D13 MSW, shared singleton | **Challenge** | The mock worked with `msw` not shared (finding 7). The shared requirement is unproven. |
-| D14 Sentry once in the shell | Not checked | Peers and migration notes only (finding 10). |
-| D15 Changesets | Confirmed | Finding 9. |
-| D16 CSS Modules and tokens | Not checked | Used first in Step 5. |
-| D17 Vitest, Testing Library, Playwright | Confirmed for Vitest and Testing Library | Finding 8. Playwright launched Chrome. The test runner was not used. |
-| D18 GitHub Actions + Cloudflare Pages | Not checked | Step 3 and Step 21. |
-| D19 Human-reviewed AI workflow | Confirmed | Applies to the process itself. |
+| Decision                                | Result                                    | Evidence                                                                               |
+| --------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------- |
+| D1 Use micro-frontends                  | Confirmed                                 | Prototype shows composition and failure isolation.                                     |
+| D2 pnpm + Turborepo                     | Confirmed for pnpm, Turborepo not checked | pnpm workspaces worked in the prototype. Turborepo is first used in Step 1.            |
+| D3 Module Federation 2.0                | Confirmed                                 | Findings 1, 2, 4, 5.                                                                   |
+| D4 Rsbuild                              | Confirmed (Rsbuild 2)                     | Finding 1.                                                                             |
+| D5 No Next.js                           | Not checked                               | No evidence gathered in this step.                                                     |
+| D6 React Router in the shell            | Confirmed                                 | Finding 4.                                                                             |
+| D7 Runtime registry                     | Confirmed                                 | Finding 2. Gotcha 1 (absolute `assetPrefix`) applies.                                  |
+| D8 Events and URL contracts             | Not checked                               | Events are built in Step 4.                                                            |
+| D9 Zod with a versioned envelope        | Confirmed for the library                 | Finding 11. Events are built in Step 4.                                                |
+| D10 Query and Zustand per remote        | Not checked                               | Peers only.                                                                            |
+| D11 Headless `CartService`              | Not checked                               | Exposed modules are loadable (`./mocks` was loaded as a non-UI module).                |
+| D12 ESLint boundaries                   | **Challenge**                             | Plugin API changed (finding 6). Workspace-name imports are not caught by `boundaries`. |
+| D13 MSW, shared singleton               | **Challenge**                             | The mock worked with `msw` not shared (finding 7). The shared requirement is unproven. |
+| D14 Sentry once in the shell            | Not checked                               | Peers and migration notes only (finding 10).                                           |
+| D15 Changesets                          | Confirmed                                 | Finding 9.                                                                             |
+| D16 CSS Modules and tokens              | Not checked                               | Used first in Step 5.                                                                  |
+| D17 Vitest, Testing Library, Playwright | Confirmed for Vitest and Testing Library  | Finding 8. Playwright launched Chrome. The test runner was not used.                   |
+| D18 GitHub Actions + Cloudflare Pages   | Not checked                               | Step 3 and Step 21.                                                                    |
+| D19 Human-reviewed AI workflow          | Confirmed                                 | Applies to the process itself.                                                         |
 
 ## 6. Decision log entries (approved by the human, applied to design.md)
 

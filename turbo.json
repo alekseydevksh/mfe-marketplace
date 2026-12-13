@@ -3,10 +3,12 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": ["PUBLIC_*"],
       "outputs": ["dist/**"]
     },
     "dev": {
       "cache": false,
+      "passThroughEnv": ["PUBLIC_*"],
       "persistent": true
     },
     "lint": {},

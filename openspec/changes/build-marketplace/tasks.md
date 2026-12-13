@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 2**
+**Current step: Step 3**
 
 ## How to use this file
 
@@ -78,24 +78,28 @@ Branch: `step/02-shared-config` · Commit: `chore(config): add shared ts, eslint
 - [x] 2.4 Root `eslint.config.mjs` using the base config; root Vitest setup (workspace mode)
 - [x] Verify: `pnpm lint` and `pnpm typecheck` run through Turborepo and pass
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`b37ccf0 chore(config): add shared ts, eslint and rsbuild config` in `git log`)
 
 ## Step 3: CI baseline and repository hygiene
 
 Reads: `specs/ci/spec.md`, `design.md` D18
 Branch: `step/03-ci-baseline` · Commit: `ci: add github actions for lint, typecheck, test and build`
 
-- [ ] 3.1 `.github/workflows/ci.yml`: triggers on `pull_request` and `push` to `main`, `concurrency` cancel-in-progress, read-only `permissions`, Node and pnpm from `.nvmrc` and `packageManager`, pnpm store cache
-- [ ] 3.2 Job `verify`: `pnpm install --frozen-lockfile`, then `lint`, `typecheck`, `test`, `build`, each failing the job on error
+- [x] 3.1 `.github/workflows/ci.yml`: triggers on `pull_request` and `push` to `main`, `concurrency` cancel-in-progress, read-only `permissions`, Node and pnpm from `.nvmrc` and `packageManager`, pnpm store cache
+- [x] 3.2 Job `verify`: `pnpm install --frozen-lockfile`, then `lint`, `typecheck`, `test`, `build`, each failing the job on error
   - Step 2 review note: on `pull_request` events `GITHUB_SHA` is the synthetic merge commit. Export `PUBLIC_GIT_SHA` in the `verify` job from the PR head (`github.event.pull_request.head.sha`, else `github.sha`) so build info matches a real commit. `defineMfeConfig` reads `PUBLIC_GIT_SHA` first.
-- [ ] 3.3 Pin third-party actions to a major version or SHA; no secrets used in this workflow
-- [ ] 3.4 `.github/dependabot.yml`: npm (grouped, weekly) and github-actions
-- [ ] 3.5 `docs/ci.md`: what CI does, how to reproduce it locally, and the exact branch protection settings for the human (require a PR, required check `verify`, require branch up to date, block force pushes, no direct pushes to `main`)
-- [ ] 3.6 Add a CI badge placeholder to the README
+- [x] 3.3 Pin third-party actions to a major version or SHA; no secrets used in this workflow
+- [x] 3.4 `.github/dependabot.yml`: npm (grouped, weekly) and github-actions
+- [x] 3.5 `docs/ci.md`: what CI does, how to reproduce it locally, and the exact branch protection settings for the human (require a PR, required check `verify`, require branch up to date, block force pushes, no direct pushes to `main`)
+- [-] 3.6 Add a CI badge placeholder to the README
+  - Skipped on purpose at the human's request: the README gets no badge until there is real functionality (Step 23).
+  - Also at the human's request, `.github/pull_request_template.md` was deleted and the "Pull request template" requirement was removed from `specs/ci/spec.md`. The agent prints the PR text in each Step Report instead.
+  - Step 3 decision: added `format:check` (`prettier --check .`) and a `Format check` step in `verify`. `docs/stack-verification.md` was formatted first.
   - Step 1 review note: there is no non-mutating format check (only `format` = `prettier --write .`). Decide whether to add `format:check` (`prettier --check .`) to `package.json` and the `verify` job. If yes, first format `docs/stack-verification.md`, which `prettier --check` currently flags.
-- [ ] Verify: workflow YAML parses (and passes `actionlint` if it is available); the same commands pass locally
+- [x] Verify: workflow YAML parses (and passes `actionlint` if it is available); the same commands pass locally
+  - Prettier parsed both YAML files (`format:check` ok). `actionlint` is not installed, so it was not run. Local commands all pass.
 - [ ] Verify (human, after pushing the branch): the PR shows a green `verify` check. Then do H2
-- [ ] Report presented
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 4: Contracts package
