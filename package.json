@@ -17,8 +17,11 @@
     "format": "prettier --write ."
   },
   "devDependencies": {
+    "@mp/config": "workspace:*",
+    "eslint": "10.17.0",
     "prettier": "3.10.2",
     "turbo": "2.11.14",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   }
 }

@@ -1,0 +1,6 @@
+{
+  // Same settings as react-app for now (internal source packages, no build step).
+  // Add library-only options here, for example `declaration`, when a package needs them.
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./react-app.json"
+}

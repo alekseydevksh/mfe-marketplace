@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 1**
+**Current step: Step 2**
 
 ## How to use this file
 
@@ -59,23 +59,25 @@ Branch: `step/01-bootstrap` · Commit: `chore: bootstrap pnpm and turborepo mono
 - [x] 1.6 Confirm the provided files are in place: `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`, `.github/pull_request_template.md`, `openspec/`
 - [x] Verify: `pnpm install` works and `pnpm turbo run build` runs (even with nothing to build)
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`ef241ba chore: bootstrap pnpm and turborepo monorepo` in `git log`)
 
 ## Step 2: Shared config package
 
 Reads: `design.md` section 6 (6.1, 6.2, 6.6)
 Branch: `step/02-shared-config` · Commit: `chore(config): add shared ts, eslint and rsbuild config`
 
-- [ ] 2.1 `packages/config` (`@mp/config`): tsconfig presets (`react-app`, `library`)
+- [x] 2.1 `packages/config` (`@mp/config`): tsconfig presets (`react-app`, `library`)
   - Step 1 review note: `tsconfig.base.json` sets `noEmit: true`, `verbatimModuleSyntax` and `isolatedModules`. Decide here whether the `library` preset overrides `noEmit` (for declarations or `composite`) and whether Node-side config files need different settings.
-- [ ] 2.2 ESLint 9 flat config base: typescript-eslint, react-hooks, import ordering, Prettier compatibility
+  - Step 2 decision: the `library` and `react-app` presets keep `noEmit: true` (internal source packages, no build step, design 6.6) and a `node` preset covers config files and scripts. All three extend `packages/config/tsconfig/base.json`, which is now the single source; the root `tsconfig.base.json` extends it. Reason: a relative `extends` to the repo root breaks when the preset is reached through the `node_modules` symlink (found with a throwaway app, removed).
+- [x] 2.2 ESLint 9 flat config base: typescript-eslint, react-hooks, import ordering, Prettier compatibility
   - Step 0 note: use ESLint 10 and the pinned versions from `docs/stack-verification.md` (see the design.md Decision log, 2026-12-13).
-- [ ] 2.3 Rsbuild helper: CORS enabled, `source.include` for workspace packages, `PUBLIC_*` env, defines for `PUBLIC_APP_VERSION` and `PUBLIC_GIT_SHA`
+  - Step 2 decision: import ordering uses `eslint-plugin-simple-import-sort` (approved by the human, Decision log 2026-12-13, Step 2) plus `no-duplicate-imports` and `consistent-type-imports`. No `eslint-config-prettier` is needed because no formatting rules are enabled.
+- [x] 2.3 Rsbuild helper: CORS enabled, `source.include` for workspace packages, `PUBLIC_*` env, defines for `PUBLIC_APP_VERSION` and `PUBLIC_GIT_SHA`
   - Step 0 note (second): production remotes need an absolute `output.assetPrefix` from an env var (for example `PUBLIC_ASSET_PREFIX`), and `server.cors` must be an origin allowlist, not `true` (design.md section 7, items 11 and 13).
   - Step 0 note: also turn off Module Federation type generation (`dts`) in this helper (design.md Decision log, 2026-12-13).
-- [ ] 2.4 Root `eslint.config.mjs` using the base config; root Vitest setup (workspace mode)
-- [ ] Verify: `pnpm lint` and `pnpm typecheck` run through Turborepo and pass
-- [ ] Report presented
+- [x] 2.4 Root `eslint.config.mjs` using the base config; root Vitest setup (workspace mode)
+- [x] Verify: `pnpm lint` and `pnpm typecheck` run through Turborepo and pass
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 3: CI baseline and repository hygiene
@@ -85,6 +87,7 @@ Branch: `step/03-ci-baseline` · Commit: `ci: add github actions for lint, typec
 
 - [ ] 3.1 `.github/workflows/ci.yml`: triggers on `pull_request` and `push` to `main`, `concurrency` cancel-in-progress, read-only `permissions`, Node and pnpm from `.nvmrc` and `packageManager`, pnpm store cache
 - [ ] 3.2 Job `verify`: `pnpm install --frozen-lockfile`, then `lint`, `typecheck`, `test`, `build`, each failing the job on error
+  - Step 2 review note: on `pull_request` events `GITHUB_SHA` is the synthetic merge commit. Export `PUBLIC_GIT_SHA` in the `verify` job from the PR head (`github.event.pull_request.head.sha`, else `github.sha`) so build info matches a real commit. `defineMfeConfig` reads `PUBLIC_GIT_SHA` first.
 - [ ] 3.3 Pin third-party actions to a major version or SHA; no secrets used in this workflow
 - [ ] 3.4 `.github/dependabot.yml`: npm (grouped, weekly) and github-actions
 - [ ] 3.5 `docs/ci.md`: what CI does, how to reproduce it locally, and the exact branch protection settings for the human (require a PR, required check `verify`, require branch up to date, block force pushes, no direct pushes to `main`)
