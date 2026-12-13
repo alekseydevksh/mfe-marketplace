@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 0**
+**Current step: Step 1**
 
 ## How to use this file
 
@@ -23,6 +23,7 @@
 - [ ] H3. Before Step 17: create a Sentry project and put the DSN into your local `.env` (optional; the app works without it)
 - [ ] H4. Before Step 21: create four Cloudflare Pages projects and add environment variables as described in `docs/deployment.md`
 - [ ] H5. After Step 23: tag `v1.0.0`, create the GitHub release
+- [ ] H6. Before the repository goes public: replace the copyright holder in `LICENSE` (now "mfe-marketplace contributors") with the real author or organization name (Step 1 review)
 
 ---
 
@@ -42,22 +43,22 @@ Branch: `step/00-stack-preflight` · Commit: `docs: add stack verification repor
   - Proposed in `docs/stack-verification.md` section 6. The human approved them and they were applied to the `design.md` Decision log (and section 4: ESLint 10).
 - [x] Verify: `docs/stack-verification.md` lists exact versions to pin; no application code was added to the repo
 - [x] Report presented (with proposed branch, commit message, PR text)
-- [ ] Committed by human
+- [x] Committed by human (`fd2db51 docs: add stack verification report` in `git log`)
 
 ## Step 1: Repository bootstrap
 
 Reads: `project.md`, `design.md` sections 4 and 5
 Branch: `step/01-bootstrap` · Commit: `chore: bootstrap pnpm and turborepo monorepo`
 
-- [ ] 1.1 Extend the existing `.gitignore` if needed (it already covers `.DS_Store`, node_modules, dist, .turbo, `.env*` except examples, test-results, playwright-report), and add `.editorconfig`, `.prettierrc`, `.nvmrc`, `.npmrc` using the versions from `docs/stack-verification.md`
-- [ ] 1.2 Root `package.json` (private, `packageManager` pinned, scripts `build`, `dev`, `lint`, `typecheck`, `test`, `format`) and `pnpm-workspace.yaml` (`apps/*`, `packages/*`)
+- [x] 1.1 Extend the existing `.gitignore` if needed (it already covers `.DS_Store`, node_modules, dist, .turbo, `.env*` except examples, test-results, playwright-report), and add `.editorconfig`, `.prettierrc`, `.nvmrc`, `.npmrc` using the versions from `docs/stack-verification.md`
+- [x] 1.2 Root `package.json` (private, `packageManager` pinned, scripts `build`, `dev`, `lint`, `typecheck`, `test`, `format`) and `pnpm-workspace.yaml` (`apps/*`, `packages/*`)
   - Step 0 note: use the exact pins from `docs/stack-verification.md`: Node 24 (`.nvmrc`: `24`), `packageManager: pnpm@12.21.0`, TypeScript 6.0.3 (not 7; typescript-eslint does not support 7). See the design.md Decision log, 2026-12-13.
-- [ ] 1.3 `turbo.json` with tasks and dependency order (`build` depends on `^build`), caching on
-- [ ] 1.4 `tsconfig.base.json` (strict, `moduleResolution: bundler`, `jsx: react-jsx`, `noUncheckedIndexedAccess`)
-- [ ] 1.5 `README.md` stub (title, "work in progress", link to `openspec/README.md`) and `LICENSE` (MIT)
-- [ ] 1.6 Confirm the provided files are in place: `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`, `.github/pull_request_template.md`, `openspec/`
-- [ ] Verify: `pnpm install` works and `pnpm turbo run build` runs (even with nothing to build)
-- [ ] Report presented
+- [x] 1.3 `turbo.json` with tasks and dependency order (`build` depends on `^build`), caching on
+- [x] 1.4 `tsconfig.base.json` (strict, `moduleResolution: bundler`, `jsx: react-jsx`, `noUncheckedIndexedAccess`)
+- [x] 1.5 `README.md` stub (title, "work in progress", link to `openspec/README.md`) and `LICENSE` (MIT)
+- [x] 1.6 Confirm the provided files are in place: `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`, `.github/pull_request_template.md`, `openspec/`
+- [x] Verify: `pnpm install` works and `pnpm turbo run build` runs (even with nothing to build)
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 2: Shared config package
@@ -66,6 +67,7 @@ Reads: `design.md` section 6 (6.1, 6.2, 6.6)
 Branch: `step/02-shared-config` · Commit: `chore(config): add shared ts, eslint and rsbuild config`
 
 - [ ] 2.1 `packages/config` (`@mp/config`): tsconfig presets (`react-app`, `library`)
+  - Step 1 review note: `tsconfig.base.json` sets `noEmit: true`, `verbatimModuleSyntax` and `isolatedModules`. Decide here whether the `library` preset overrides `noEmit` (for declarations or `composite`) and whether Node-side config files need different settings.
 - [ ] 2.2 ESLint 9 flat config base: typescript-eslint, react-hooks, import ordering, Prettier compatibility
   - Step 0 note: use ESLint 10 and the pinned versions from `docs/stack-verification.md` (see the design.md Decision log, 2026-12-13).
 - [ ] 2.3 Rsbuild helper: CORS enabled, `source.include` for workspace packages, `PUBLIC_*` env, defines for `PUBLIC_APP_VERSION` and `PUBLIC_GIT_SHA`
@@ -87,6 +89,7 @@ Branch: `step/03-ci-baseline` · Commit: `ci: add github actions for lint, typec
 - [ ] 3.4 `.github/dependabot.yml`: npm (grouped, weekly) and github-actions
 - [ ] 3.5 `docs/ci.md`: what CI does, how to reproduce it locally, and the exact branch protection settings for the human (require a PR, required check `verify`, require branch up to date, block force pushes, no direct pushes to `main`)
 - [ ] 3.6 Add a CI badge placeholder to the README
+  - Step 1 review note: there is no non-mutating format check (only `format` = `prettier --write .`). Decide whether to add `format:check` (`prettier --check .`) to `package.json` and the `verify` job. If yes, first format `docs/stack-verification.md`, which `prettier --check` currently flags.
 - [ ] Verify: workflow YAML parses (and passes `actionlint` if it is available); the same commands pass locally
 - [ ] Verify (human, after pushing the branch): the PR shows a green `verify` check. Then do H2
 - [ ] Report presented
@@ -102,6 +105,7 @@ Branch: `step/04-contracts` · Commit: `feat(contracts): add zod event schemas, 
 - [ ] 4.3 `remotes.ts` with exposed-module types (design 3.3), shared `Product` and `CartItem` schemas
 - [ ] 4.4 `@mp/contracts/react` subpath with `useEvent` (React as a peer dependency)
 - [ ] 4.5 Vitest tests: valid and invalid payloads per event; `emit` throws in development and reports in production mode; `on` drops invalid events and calls `onInvalid`; unsubscribe; unknown `v`
+  - Step 1 review note: `turbo.json` has `^build` only for `build` (it was removed from `lint`, `typecheck` and `test` on purpose). If consumers of `@mp/contracts` need built `dist/` or declarations for `typecheck` or `test`, add `dependsOn: ["^build"]` back for those tasks and say so in the report.
 - [ ] Verify: `pnpm --filter @mp/contracts test` passes; the package has no dependency on Sentry and none on React except the optional subpath
 - [ ] Verify: `pnpm lint`, `typecheck`, `test`, `build` pass (CI-equivalent)
 - [ ] Report presented

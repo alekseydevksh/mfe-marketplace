@@ -1,0 +1,24 @@
+{
+  "name": "mfe-marketplace",
+  "private": true,
+  "version": "0.0.0",
+  "description": "A marketplace storefront built as micro-frontends with Module Federation 2.0",
+  "license": "MIT",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.2",
+    "turbo": "2.11.14",
+    "typescript": "6.0.3"
+  }
+}
