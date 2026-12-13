@@ -1,0 +1,57 @@
+{
+  "name": "@mp/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Zod schemas, typed events and remote module types shared by the marketplace apps",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./remotes": {
+      "types": "./src/remotes.ts",
+      "default": "./src/remotes.ts"
+    },
+    "./react": {
+      "types": "./src/react.ts",
+      "default": "./src/react.ts"
+    }
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "msw": "^3.0.10",
+    "react": "^19.2.7"
+  },
+  "peerDependenciesMeta": {
+    "msw": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@mp/config": "workspace:*",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24.9.2",
+    "@types/react": "19.3.3",
+    "eslint": "10.17.0",
+    "jsdom": "31.2.0",
+    "msw": "3.0.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
