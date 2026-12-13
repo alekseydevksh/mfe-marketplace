@@ -1,0 +1,64 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "WebSearch",
+      "WebFetch(domain:rsbuild.dev)",
+      "WebFetch(domain:rspack.dev)",
+      "WebFetch(domain:module-federation.io)",
+      "WebFetch(domain:react.dev)",
+      "WebFetch(domain:reactrouter.com)",
+      "WebFetch(domain:tanstack.com)",
+      "WebFetch(domain:zustand.docs.pmnd.rs)",
+      "WebFetch(domain:zod.dev)",
+      "WebFetch(domain:mswjs.io)",
+      "WebFetch(domain:docs.sentry.io)",
+      "WebFetch(domain:eslint.org)",
+      "WebFetch(domain:typescript-eslint.io)",
+      "WebFetch(domain:vitest.dev)",
+      "WebFetch(domain:testing-library.com)",
+      "WebFetch(domain:playwright.dev)",
+      "WebFetch(domain:turborepo.dev)",
+      "WebFetch(domain:pnpm.io)",
+      "WebFetch(domain:nodejs.org)",
+      "WebFetch(domain:docs.github.com)",
+      "WebFetch(domain:developers.cloudflare.com)",
+      "WebFetch(domain:github.com)"
+    ],
+    "deny": [
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git tag:*)",
+      "Bash(git reset:*)",
+      "Bash(git rebase:*)",
+      "Bash(git merge:*)",
+      "Bash(git checkout:*)",
+      "Bash(git switch:*)",
+      "Bash(git stash:*)",
+      "Bash(git clean:*)",
+      "Bash(gh pr:*)",
+      "Bash(gh release:*)",
+      "Bash(pnpm publish:*)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/verify.sh",
+            "timeout": 900
+          }
+        ]
+      }
+    ]
+  }
+}

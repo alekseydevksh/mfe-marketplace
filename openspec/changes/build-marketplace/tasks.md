@@ -1,0 +1,398 @@
+# Tasks: build-marketplace
+
+**Current step: Step 0**
+
+## How to use this file
+
+- The agent works on **one step at a time**: the first step that is not fully ticked.
+- `[ ]` not done · `[x]` done and verified · `[-]` skipped on purpose (add a note why) · `[!]` blocked (add a note).
+- The agent ticks an item only after it ran the check. It never deletes or reorders ticked items.
+- Every step ends with the same three items: **Report presented**, **Committed by human**. The agent ticks the report item. At the start of the next step it ticks "Committed by human" if the commit is visible in `git log`.
+- A step marked `Plan mode: yes` starts in plan mode (plan, approval, then edits).
+- Every spec scenario a step touches gets a test in that step. The Step Report maps scenarios to tests.
+- A Stop hook (`.claude/hooks/verify.sh`) runs the existing CI-equivalent scripts and blocks the agent from finishing on a red check.
+- Before committing, the human runs `/code-review` on the working tree.
+- "Reads" lists the files to read before starting. "Branch" and "Commit" are suggestions. The agent adjusts the commit message to what actually changed.
+- CI-equivalent commands (`pnpm lint`, `typecheck`, `test`, `build`, and later `lint:boundaries-check`, `e2e`) must pass locally before a step is reported done. Skip commands that do not exist yet and say so in the report.
+
+## Human-only tasks (the agent cannot do these)
+
+- [ ] H1. Create the GitHub repository `mfe-marketplace` and run `git init`, set `origin`, make the initial commit of the spec pack on `main` (before Step 0)
+- [ ] H2. After the first green CI run (Step 3): enable branch protection on `main` using `docs/ci.md`
+- [ ] H3. Before Step 17: create a Sentry project and put the DSN into your local `.env` (optional; the app works without it)
+- [ ] H4. Before Step 21: create four Cloudflare Pages projects and add environment variables as described in `docs/deployment.md`
+- [ ] H5. After Step 23: tag `v1.0.0`, create the GitHub release
+
+---
+
+## Step 0: Stack preflight (analysis only, no product code)
+
+Reads: `design.md` sections 2 and 4, `project.md`
+Branch: `step/00-stack-preflight` · Commit: `docs: add stack verification report`
+
+- [ ] 0.1 Look up the current stable version of every tool in `design.md` section 4 (Node LTS, pnpm, Turborepo, TypeScript, React, React Router, Rsbuild, `@module-federation/enhanced`, `@module-federation/rsbuild-plugin`, TanStack Query, Zustand, Zod, MSW, `@sentry/react`, `@sentry/cli`, Changesets, ESLint, typescript-eslint, `eslint-plugin-boundaries`, Vitest, Testing Library, Playwright)
+- [ ] 0.2 Verify compatibility from official docs: Rsbuild with the Module Federation plugin and React; runtime API (`init`, `registerRemotes`, `loadRemote`) and the manifest name; async bootstrap requirement; React Router data router used from a remote under a host router; `msw` as a shared singleton; ESLint flat config with `eslint-plugin-boundaries`; Sentry source map upload with debug IDs; Changesets with private packages
+- [ ] 0.3 Build a throwaway prototype **outside the repository** (a temp folder): one host and one remote, remote loaded at runtime from a `remotes.json`. Record what worked and what did not. Do not copy it into the repo
+- [ ] 0.4 Review decisions D1 to D19 in `design.md`: for each, write "confirmed" or "challenge" with evidence
+- [ ] 0.5 Write `docs/stack-verification.md`: pinned versions table, compatibility findings, deviations from `design.md`, open questions, prototype notes
+- [ ] 0.6 If any decision must change: propose an entry for the "Decision log" in `design.md` and ask the human before editing decisions
+- [ ] Verify: `docs/stack-verification.md` lists exact versions to pin; no application code was added to the repo
+- [ ] Report presented (with proposed branch, commit message, PR text)
+- [ ] Committed by human
+
+## Step 1: Repository bootstrap
+
+Reads: `project.md`, `design.md` sections 4 and 5
+Branch: `step/01-bootstrap` · Commit: `chore: bootstrap pnpm and turborepo monorepo`
+
+- [ ] 1.1 Extend the existing `.gitignore` if needed (it already covers `.DS_Store`, node_modules, dist, .turbo, `.env*` except examples, test-results, playwright-report), and add `.editorconfig`, `.prettierrc`, `.nvmrc`, `.npmrc` using the versions from `docs/stack-verification.md`
+- [ ] 1.2 Root `package.json` (private, `packageManager` pinned, scripts `build`, `dev`, `lint`, `typecheck`, `test`, `format`) and `pnpm-workspace.yaml` (`apps/*`, `packages/*`)
+- [ ] 1.3 `turbo.json` with tasks and dependency order (`build` depends on `^build`), caching on
+- [ ] 1.4 `tsconfig.base.json` (strict, `moduleResolution: bundler`, `jsx: react-jsx`, `noUncheckedIndexedAccess`)
+- [ ] 1.5 `README.md` stub (title, "work in progress", link to `openspec/README.md`) and `LICENSE` (MIT)
+- [ ] 1.6 Confirm the provided files are in place: `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`, `.github/pull_request_template.md`, `openspec/`
+- [ ] Verify: `pnpm install` works and `pnpm turbo run build` runs (even with nothing to build)
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 2: Shared config package
+
+Reads: `design.md` section 6 (6.1, 6.2, 6.6)
+Branch: `step/02-shared-config` · Commit: `chore(config): add shared ts, eslint and rsbuild config`
+
+- [ ] 2.1 `packages/config` (`@mp/config`): tsconfig presets (`react-app`, `library`)
+- [ ] 2.2 ESLint 9 flat config base: typescript-eslint, react-hooks, import ordering, Prettier compatibility
+- [ ] 2.3 Rsbuild helper: CORS enabled, `source.include` for workspace packages, `PUBLIC_*` env, defines for `PUBLIC_APP_VERSION` and `PUBLIC_GIT_SHA`
+- [ ] 2.4 Root `eslint.config.mjs` using the base config; root Vitest setup (workspace mode)
+- [ ] Verify: `pnpm lint` and `pnpm typecheck` run through Turborepo and pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 3: CI baseline and repository hygiene
+
+Reads: `specs/ci/spec.md`, `design.md` D18
+Branch: `step/03-ci-baseline` · Commit: `ci: add github actions for lint, typecheck, test and build`
+
+- [ ] 3.1 `.github/workflows/ci.yml`: triggers on `pull_request` and `push` to `main`, `concurrency` cancel-in-progress, read-only `permissions`, Node and pnpm from `.nvmrc` and `packageManager`, pnpm store cache
+- [ ] 3.2 Job `verify`: `pnpm install --frozen-lockfile`, then `lint`, `typecheck`, `test`, `build`, each failing the job on error
+- [ ] 3.3 Pin third-party actions to a major version or SHA; no secrets used in this workflow
+- [ ] 3.4 `.github/dependabot.yml`: npm (grouped, weekly) and github-actions
+- [ ] 3.5 `docs/ci.md`: what CI does, how to reproduce it locally, and the exact branch protection settings for the human (require a PR, required check `verify`, require branch up to date, block force pushes, no direct pushes to `main`)
+- [ ] 3.6 Add a CI badge placeholder to the README
+- [ ] Verify: workflow YAML parses (and passes `actionlint` if it is available); the same commands pass locally
+- [ ] Verify (human, after pushing the branch): the PR shows a green `verify` check. Then do H2
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 4: Contracts package
+
+Reads: `specs/contracts/spec.md`, `design.md` sections 3.7, 3.3, D8, D9
+Branch: `step/04-contracts` · Commit: `feat(contracts): add zod event schemas, typed emit/on and remote module types`
+
+- [ ] 4.1 `packages/contracts` (`@mp/contracts`) with Zod schemas for all events in design 3.7 (include the optional `session:*` events)
+- [ ] 4.2 Envelope `{ v, ...payload }`, `emit`, `on`, `configureContracts({ onInvalid })`, inferred TypeScript types
+- [ ] 4.3 `remotes.ts` with exposed-module types (design 3.3), shared `Product` and `CartItem` schemas
+- [ ] 4.4 `@mp/contracts/react` subpath with `useEvent` (React as a peer dependency)
+- [ ] 4.5 Vitest tests: valid and invalid payloads per event; `emit` throws in development and reports in production mode; `on` drops invalid events and calls `onInvalid`; unsubscribe; unknown `v`
+- [ ] Verify: `pnpm --filter @mp/contracts test` passes; the package has no dependency on Sentry and none on React except the optional subpath
+- [ ] Verify: `pnpm lint`, `typecheck`, `test`, `build` pass (CI-equivalent)
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 5: UI package
+
+Reads: `design.md` D16, 6.6, 6.8
+Branch: `step/05-ui` · Commit: `feat(ui): add design tokens and base components`
+
+- [ ] 5.1 `packages/ui` (`@mp/ui`) as an internal source package; `tokens.css` with `--mp-*` variables and a separate minimal reset
+- [ ] 5.2 Components with CSS Modules: `Button` (variants, loading), `Card`, `Badge`, `Skeleton`, `Spinner`, `Container`, `VisuallyHidden`, `Price`, `Rating`, `QuantityStepper`, `ToastView`
+- [ ] 5.3 Export `uiVersion` from package.json for build info
+- [ ] 5.4 Tests for `Price` (integer cents, `Intl`) and `QuantityStepper` (keyboard and bounds 1 to 10)
+- [ ] Verify: components are typed, accessible and use only tokens; `pnpm --filter @mp/ui test` passes
+- [ ] Verify: CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 6: Shell skeleton
+
+Reads: `specs/shell/spec.md`, `design.md` 3.4, 3.5, 6.1, section 7 (gotchas)
+Branch: `step/06-shell-skeleton` · Commit: `feat(shell): add host app with layout, routing and toast host`
+Plan mode: yes
+
+- [ ] 6.1 `apps/shell`: Rsbuild + React + TypeScript, async bootstrap (`index.ts` imports `./bootstrap`), Module Federation host config with `shared` as in design 6.1 and no static remotes
+- [ ] 6.2 Layout: skip link, header slot placeholder, `main`, footer, toast host (subscribes to `ui:toast`, renders `ToastView`)
+- [ ] 6.3 `createBrowserRouter`: `/` redirect to `/catalog`, placeholder pages for `/catalog/*`, `/cart/*`, `/about`, Not Found; SPA history fallback; dev port 3000
+- [ ] 6.4 `public/remotes.json` with local manifest URLs (not used yet); `configureContracts` with a console-warning `onInvalid`
+- [ ] Verify: dev server works, routes work, a toast fired from the console (`window.dispatchEvent(new CustomEvent('mp:ui:toast', { detail: { v: 1, kind: 'info', message: 'hi' } }))`) is shown
+- [ ] Verify: `pnpm build` produces `dist` with `mf-manifest.json`; CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 7: Header remote and first federation
+
+Reads: `specs/header/spec.md`, `specs/shell/spec.md`, `design.md` 3.3, 3.4, D7
+Branch: `step/07-header-remote` · Commit: `feat: add header remote and runtime remote loading in shell`
+Plan mode: yes
+
+- [ ] 7.1 `apps/header` as a Module Federation remote exposing `./Header`; port 3001; CORS on; standalone entry with a memory router
+- [ ] 7.2 Header UI: logo, nav with active state, search writing `q` to the URL, cart badge listening to `cart:updated` and emitting `cart:snapshot-request` on mount
+- [ ] 7.3 Shell: runtime registry loader reading `/remotes.json`, runtime `init` or `registerRemotes`, typed `loadRemoteModule` helper using `@mp/contracts` remote types
+- [ ] 7.4 Shell: first `RemoteBoundary` (Suspense fallback plus error boundary with Retry); mount the header in the layout
+- [ ] Verify: shell plus header run together and the header appears; stopping the header shows an error state in the header slot while the rest renders; the header also runs alone
+- [ ] Verify: CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 8: Enforce boundaries
+
+Reads: `design.md` 6.2, D12
+Branch: `step/08-boundaries` · Commit: `chore(lint): enforce module boundaries between apps and packages`
+
+- [ ] 8.1 Configure `eslint-plugin-boundaries` (flat config): element types `shell`, `remote` apps, `package-config`, `package-contracts`, `package-ui`
+- [ ] 8.2 Rules: apps do not import other apps; remotes do not import remote specifiers (`header/*`, `catalog/*`, `cart/*`) other than their own; packages do not import apps
+- [ ] 8.3 `docs/boundaries.md` with the rules and an example violation
+- [ ] 8.4 Fixture files that violate each rule (excluded from normal lint) and `pnpm lint:boundaries-check` that asserts ESLint reports errors for them
+- [ ] 8.5 Add `lint:boundaries-check` to the CI `verify` job
+- [ ] Verify: `pnpm lint` passes on real code; `pnpm lint:boundaries-check` passes (rules fire on fixtures)
+- [ ] Verify: CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 9: Catalog remote scaffold and mock API
+
+Reads: `specs/catalog/spec.md`, `specs/mock-api/spec.md`, `design.md` 6.3, 6.4, D13
+Branch: `step/09-catalog-scaffold` · Commit: `feat(catalog): add catalog remote with mocked products api`
+
+- [ ] 9.1 `apps/catalog` remote exposing `./Routes` and `./mocks`; port 3002; standalone entry with its own MSW worker and memory router
+- [ ] 9.2 Seed data (24 products, 4 categories, deterministic placeholder images) and MSW handlers for `GET /api/products`, `/api/products/:id`, `/api/categories` with filtering, sorting, pagination and the `mp:mock` switch
+- [ ] 9.3 Own `QueryClient` and provider inside `./Routes`; API client with Zod parsing of responses
+- [ ] 9.4 Shell: start MSW before render when `PUBLIC_ENABLE_MOCKS` is true, load `./mocks` from each remote, register handlers; add `mockServiceWorker.js` to the shell `public`; `msw` as a shared singleton
+- [ ] 9.5 Shell route `/catalog/*` renders `catalog/Routes` through `RemoteBoundary` (a temporary list of titles is enough)
+- [ ] 9.6 Unit tests for handler filtering, sorting, pagination and the API client
+- [ ] Verify: `/catalog` in the shell shows titles from the mocked API; the catalog runs alone on port 3002
+- [ ] Verify: CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 10: Catalog list
+
+Reads: `specs/catalog/spec.md`
+Branch: `step/10-catalog-list` · Commit: `feat(catalog): add product list with url-driven filters, sorting and pagination`
+
+- [ ] 10.1 Grid UI with cards, category chips with counts, sort select, pagination controls, results header
+- [ ] 10.2 Filters and page in URL params (`q`, `category`, `sort`, `page`); a filter change resets `page`; back and forward work
+- [ ] 10.3 Query keys include all params; pagination keeps previous data
+- [ ] 10.4 Loading skeletons, empty state with "Clear filters", error state with Retry (works with `mp:mock=error`)
+- [ ] 10.5 Tests with Testing Library and `msw/node`: URL filtering, empty state, error state
+- [ ] Verify: every list state in the spec works and has at least one test
+- [ ] Verify: CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 11: Product detail and add-to-cart events
+
+Reads: `specs/catalog/spec.md`, `specs/contracts/spec.md`
+Branch: `step/11-product-detail` · Commit: `feat(catalog): add product details and cart:add events`
+
+- [ ] 11.1 `/catalog/:productId`: image, description, price, stock, quantity selector 1 to 10, "Add to cart" (disabled at stock 0), "Back to results" keeping params, 404 state
+- [ ] 11.2 "Add to cart" (also on list cards, quantity 1) calls `emit('cart:add', ...)` then `emit('ui:toast', ...)`
+- [ ] 11.3 Tests: correct payloads, disabled state, 404
+- [ ] Verify: clicking "Add to cart" shows a toast in the shell and the event is observable on `window`; the catalog imports nothing cart-related
+- [ ] Verify: CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 12: Cart service (headless remote)
+
+Reads: `specs/cart/spec.md`, `design.md` D10, D11
+Branch: `step/12-cart-service` · Commit: `feat(cart): add headless cart service with zustand store and event bridge`
+
+- [ ] 12.1 `apps/cart` remote exposing `./Routes` (placeholder), `./CartService`, `./mocks` (empty); port 3003; standalone entry
+- [ ] 12.2 Zustand store with `persist` (`mp:cart:v1`): add (increment, clamp 10), setQuantity, remove, clear; selectors for totals and the shipping rule
+- [ ] 12.3 `CartService.init()`: subscribes to `cart:add`, `cart:remove`, `cart:snapshot-request`; emits `cart:updated` after each change and on request; syncs across tabs via `storage`; returns dispose
+- [ ] 12.4 Shell: load `cart/CartService` and `init()` it before rendering routes; continue without it (with a toast) if it is down
+- [ ] 12.5 Vitest: store logic (add, increment, clamp, remove, totals, free shipping at exactly 10000 and below), service (events in and out, invalid events ignored and reported, snapshot reply, dispose)
+- [ ] Verify: with all apps running, adding from the catalog updates the header badge; reload keeps it; two tabs stay in sync
+- [ ] Verify: CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 13: Cart page
+
+Reads: `specs/cart/spec.md`
+Branch: `step/13-cart-page` · Commit: `feat(cart): add cart page with line items and order summary`
+
+- [ ] 13.1 `/cart`: line items, stepper, remove, clear, summary (subtotal, shipping, total, free-shipping hint), empty state, Checkout button
+- [ ] 13.2 UI reads the store directly (not through events)
+- [ ] 13.3 Component tests: totals and shipping messages, stepper bounds, empty state, remove
+- [ ] Verify: the cart page reflects what was added in the catalog and survives reload; money is integer cents formatted by `Price`
+- [ ] Verify: CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 14: Checkout
+
+Reads: `specs/cart/spec.md`, `specs/mock-api/spec.md`
+Branch: `step/14-checkout` · Commit: `feat(cart): add checkout form and order confirmation`
+
+- [ ] 14.1 `/cart/checkout`: name, email, address validated by Zod, accessible errors, submit disabled while pending; redirect to `/cart` when empty
+- [ ] 14.2 `./mocks` of cart: `POST /api/orders` (201 or 422) honoring `mp:mock`
+- [ ] 14.3 On success: clear the cart, navigate to `/cart/confirmation/:orderId`, emit a success toast; confirmation page handles reload gracefully
+- [ ] 14.4 Tests: validation errors, success path, API 422 and 500
+- [ ] Verify: the full flow works (catalog, add, cart, checkout, confirmation, empty cart, badge hidden)
+- [ ] Verify: CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 15: Header and shell polish
+
+Reads: `specs/header/spec.md`, `specs/shell/spec.md`
+Branch: `step/15-polish` · Commit: `feat(header,shell): polish search, cart badge, toasts and focus handling`
+
+- [ ] 15.1 Header search pre-filled from `q`, submit navigates with other params removed
+- [ ] 15.2 Badge `99+` above 99, accessible label, active nav state for nested routes
+- [ ] 15.3 Toast stacking limit 3, click to dismiss, pause on hover; focus moves to the main heading on route change
+- [ ] 15.4 Tests for the header (search navigation, badge states) and the toast host
+- [ ] Verify: keyboard-only navigation works across header, catalog, cart and checkout; no console warnings
+- [ ] Verify: CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 16: Resilience
+
+Reads: `specs/shell/spec.md` (Remote isolation)
+Branch: `step/16-resilience` · Commit: `feat(shell): add resilient remote boundaries with fallbacks and retry`
+
+- [ ] 16.1 Harden `RemoteBoundary`: per-remote fallback UIs, retry with limited exponential backoff, load errors vs render errors, rest of the layout stays alive
+- [ ] 16.2 Use the Module Federation runtime error hook (`errorLoadRemote`) for load failures if available; otherwise handle in the boundary
+- [ ] 16.3 Assert the exposed module shape and treat a mismatch as a load error
+- [ ] 16.4 `docs/resilience.md`: how to stop a remote and what to expect
+- [ ] 16.5 Tests for `RemoteBoundary` (load error, render error, retry, fallback)
+- [ ] Verify: stopping each remote in dev leaves the others usable with a clear fallback; Retry recovers once the remote is back
+- [ ] Verify: CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 17: Observability with Sentry
+
+Reads: `design.md` 6.5, D14
+Branch: `step/17-sentry` · Commit: `feat: add sentry with per-remote tagging and source map upload scripts`
+Plan mode: yes
+
+- [ ] 17.1 Shell: single `Sentry.init` driven by env vars (no-op without `PUBLIC_SENTRY_DSN`), release `shell@<version>`, low trace sample rate, PII scrubbing in `beforeSend`
+- [ ] 17.2 `RemoteBoundary` captures with tags `remote`, `remote_version` (from `meta.json`, cached), `module`; contract violations become breadcrumbs
+- [ ] 17.3 Debug section on `/about` (only when `PUBLIC_ENABLE_DEBUG=true`) with a `./DebugCrash` component exposed by each remote
+- [ ] 17.4 `scripts/sentry-upload.mjs`: per app `sentry-cli sourcemaps inject` and `upload` with env vars only; enable source maps in production builds
+- [ ] 17.5 `docs/adr/0005-sentry-in-federated-apps.md`
+- [ ] Verify: without a DSN nothing is sent and nothing breaks; with a DSN (H3), a crash in the catalog debug component produces an event tagged `remote=catalog` (state clearly if you could not check this)
+- [ ] Verify: no token or DSN is committed; CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 18: Build info and Changesets
+
+Reads: `specs/shell/spec.md` (Build info), `design.md` D15
+Branch: `step/18-build-info-changesets` · Commit: `feat: add build metadata, about page and changesets workflow`
+
+- [ ] 18.1 `scripts/write-meta.mjs` after each build writes `dist/meta.json` (name, version, git sha, build time, `@mp/ui` and `@mp/contracts` versions)
+- [ ] 18.2 `/about` page: table from `remotes.json` plus each `meta.json`, with "unavailable" rows
+- [ ] 18.3 Changesets for a private monorepo (versioning private packages without publishing), all apps and packages included, first changeset, scripts `changeset` and `version-packages`
+- [ ] 18.4 `PUBLIC_APP_VERSION` from each app's package.json so bumps show in `meta.json` and Sentry tags
+- [ ] 18.5 `docs/versioning.md`; add a changeset check job to CI (fails PRs that change an app or package without a changeset, except docs and CI only)
+- [ ] Verify: after `pnpm changeset version` and a rebuild, `/about` shows the new version for the changed app only
+- [ ] Verify: CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 19: State-sharing experiment (temporary branch)
+
+Reads: `design.md` D8, D10, 6.3
+Branch: human creates `experiment/shared-state` first, then `step/19-state-adr` for the docs · Commit: `docs: add ADR on state sharing between micro-frontends`
+
+- [ ] 19.1 (human) create and switch to branch `experiment/shared-state` before the agent starts
+- [ ] 19.2 Implement variant 1 on the experiment branch: share `@tanstack/react-query` and `zustand` as singletons, one `QueryClient` from the shell, the cart store exposed through a shared module for the badge
+- [ ] 19.3 Measure both variants: total gzipped JS on the catalog page, duplicated library bytes, request count, behavior when Query versions differ, how many places change when the cart store shape changes, independence of test and deploy
+- [ ] 19.4 (human) keep the experiment branch pushed, do not merge; switch back to `main` and create `step/19-state-adr`
+- [ ] 19.5 On `main` only: write `docs/adr/0003-state-sharing-between-remotes.md` with a table of real numbers and a decision (events and per-remote state, and when shared state would be chosen)
+- [ ] Verify: the ADR contains measured numbers and a clear decision; `main` has no experiment code
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 20: End-to-end tests
+
+Reads: all specs (scenarios become tests), `specs/ci/spec.md`
+Branch: `step/20-e2e` · Commit: `test(e2e): add playwright flows for browsing, cart, checkout and failures`
+
+- [ ] 20.1 `e2e/` with Playwright (Chromium only); `webServer` starts production builds of all four apps on fixed ports with mocks enabled; script `pnpm e2e`; HTML report gitignored
+- [ ] 20.2 Spec: home redirects to the catalog and 12 items render
+- [ ] 20.3 Spec: header search filters the list and the URL contains `q`
+- [ ] 20.4 Spec: category and sort update the URL and results; the Back button restores state
+- [ ] 20.5 Spec: add to cart from list and detail updates the badge
+- [ ] 20.6 Spec: cart quantity, remove, free-shipping message, reload keeps the cart
+- [ ] 20.7 Spec: checkout validation, success, cart cleared, badge hidden
+- [ ] 20.8 Spec: resilience, block the catalog manifest with `page.route`; shell and header still work; fallback and Retry recover after unblocking
+- [ ] 20.9 Spec: contract violation, dispatch an invalid `mp:cart:add` from `page.evaluate`; cart unchanged and no crash
+- [ ] 20.10 Spec: independent deploy simulation, serve a modified `remotes.json` pointing the catalog to a second build; `/about` shows the new catalog version and unchanged shell build
+- [ ] 20.11 Add the `e2e` job to CI (build, run, upload the report on failure) and mention it in `docs/ci.md` as a new required check
+- [ ] Verify: `pnpm e2e` passes locally from a clean build; CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human (then the human adds `e2e` to the required checks)
+
+## Step 21: Deployment and independent deploys
+
+Reads: `design.md` 6.1 (caching, CORS), D18; `docs/ci.md`
+Branch: `step/21-deployment` · Commit: `chore(deploy): add cloudflare pages config and deployment guide`
+Plan mode: yes
+
+- [ ] 21.1 `public/_headers` in each remote: `Access-Control-Allow-Origin: *`, long immutable cache for hashed assets, `no-cache` for `mf-manifest.json` and `meta.json`
+- [ ] 21.2 Shell: `_headers` with `no-cache` for `remotes.json` and `index.html`; `_redirects` with `/* /index.html 200`
+- [ ] 21.3 Production `remotes.json` pointing to the deployed manifest URLs, selected by environment (not baked into the shell build)
+- [ ] 21.4 Build commands and output directories per app documented; env vars (`PUBLIC_ENABLE_MOCKS=true`, Sentry vars) documented, no tokens committed
+- [ ] 21.5 `docs/deployment.md`: how to create the four projects (H4), how to verify independence (change the catalog, only the catalog redeploys, reload the shell and see the change), how to roll back one remote
+- [ ] Verify: production builds run locally with the production `remotes.json` pointed at local preview servers; CI-equivalent commands pass
+- [ ] Verify (human, after deploy): redeploying one remote does not redeploy the others and the change is visible after a shell reload
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 22 (optional): Session stub
+
+Reads: `specs/header/spec.md` (Session control), `design.md` 3.7
+Branch: `step/22-session-stub` · Commit: `feat: add session events between shell, header and cart`
+
+- [ ] 22.1 Shell handles `session:login-request` by setting a demo user (memory plus `sessionStorage`) and emits `session:changed`; emits current state at startup and on request
+- [ ] 22.2 Header shows "Sign in" or the user name with "Sign out", driven only by events
+- [ ] 22.3 Checkout pre-fills the name when a user exists (cart listens to `session:changed`)
+- [ ] 22.4 Tests for event handling in header and shell
+- [ ] Verify: signing in changes the header and pre-fills checkout; nothing imports across apps; CI-equivalent commands pass
+- [ ] Report presented
+- [ ] Committed by human
+
+## Step 23: Documentation and release
+
+Reads: everything
+Branch: `step/23-docs-release` · Commit: `docs: add readme, architecture notes and adrs`
+
+- [ ] 23.1 README: what and why, live demo link, screenshot or GIF, Mermaid architecture diagram and app roles, horizontal vs vertical split, how communication works (events, URL, no shared store) with a short example, boundaries and contracts, resilience and observability, independent deploys, how to run locally (ports, mocks, env vars), trade-offs and limitations (no SSR/SEO, duplicated libraries, `@mp/ui` drift, operational complexity), when NOT to use micro-frontends, why not Next.js, testing and CI, and the AI workflow used (link to `openspec/`)
+- [ ] 23.2 Write remaining ADRs (0001, 0002, 0004) from the decisions in `design.md` and the Decision log; `docs/architecture.md`
+- [ ] 23.3 Final pass: remove dead code, check that every script in package.json works, run the full check suite and e2e from a clean clone
+- [ ] 23.4 Archive note: describe in `openspec/README.md` how `changes/build-marketplace/` can move to `changes/archive/` and which specs remain as current truth
+- [ ] Verify: a new reader can understand the project from the README alone; all checks are green from a clean clone
+- [ ] Report presented
+- [ ] Committed by human (then H5: tag `v1.0.0` and create the release)
+
+---
+
+## Final checklist (tick at the end)
+
+- [ ] Shell, header, catalog and cart each run alone and together
+- [ ] Remotes load from `remotes.json` at runtime
+- [ ] Only events, URL params and the shell connect the apps
+- [ ] `pnpm lint`, `typecheck`, `test`, `build`, `e2e` and `lint:boundaries-check` pass locally and in CI
+- [ ] Every pull request is checked automatically and `main` is protected
+- [ ] Boundary violations are caught by lint
+- [ ] Killing any single remote leaves a working app with a clear fallback
+- [ ] Errors in Sentry are tagged by remote and readable
+- [ ] `/about` shows versions per remote
+- [ ] One remote redeploys without touching the others
+- [ ] README has the diagram, trade-offs and the live demo link
+- [ ] Every decision in `design.md` is recorded and the Decision log is up to date

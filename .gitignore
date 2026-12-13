@@ -1,0 +1,29 @@
+# OS
+.DS_Store
+
+# Dependencies and build output
+node_modules/
+dist/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# Environment (examples are committed, real files are not)
+.env
+.env.*
+!.env.example
+
+# Tests
+test-results/
+playwright-report/
+blob-report/
+
+# Editor and agent local state
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.claude/settings.local.json
+
+# Logs
+*.log
+pnpm-debug.log*
