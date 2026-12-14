@@ -1,0 +1,20 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-2);
+}
+
+.select {
+  min-height: var(--mp-touch-target);
+  padding: 0 var(--mp-space-3);
+  border: 1px solid var(--mp-color-border);
+  border-radius: var(--mp-radius-md);
+  background: var(--mp-color-bg);
+  color: var(--mp-color-text);
+  font: inherit;
+}
+
+.select:focus-visible {
+  outline: var(--mp-focus-ring);
+  outline-offset: var(--mp-focus-offset);
+}

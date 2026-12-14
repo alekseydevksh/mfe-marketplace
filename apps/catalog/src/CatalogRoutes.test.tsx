@@ -35,7 +35,7 @@ describe('CatalogRoutes', () => {
     expect(await screen.findByText('Aurora LED Desk Lamp')).toBeTruthy();
   });
 
-  // Scenario: API error (catalog spec, Async states). The final design is Step 10.
+  // Scenario: API error (catalog spec, Async states). Also covered in list/ProductListPage.test.tsx.
   it('API error: mp:mock=error shows an error state and Retry fetches again', async () => {
     localStorage.setItem(MOCK_STORAGE_KEY, 'error');
     render(<Standalone />);

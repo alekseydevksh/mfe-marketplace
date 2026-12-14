@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 9**
+**Current step: Step 10**
 
 ## How to use this file
 
@@ -210,22 +210,25 @@ Branch: `step/09-catalog-scaffold` · Commit: `feat(catalog): add catalog remote
   - Result: `msw` works shared and not shared (production builds in Chrome). Kept shared, see the Decision log entry of 2026-12-14.
 - [x] Verify: `/catalog` in the shell shows titles from the mocked API; the catalog runs alone on port 3002
 - [x] Verify: CI-equivalent commands pass
-- [ ] Report presented
-- [ ] Committed by human
+- [x] Report presented
+- [x] Committed by human (`af3c08b feat(catalog): add catalog remote with mocked products api` in `git log`)
 
 ## Step 10: Catalog list
 
 Reads: `specs/catalog/spec.md`
 Branch: `step/10-catalog-list` · Commit: `feat(catalog): add product list with url-driven filters, sorting and pagination`
 
-- [ ] 10.1 Grid UI with cards, category chips with counts, sort select, pagination controls, results header
-- [ ] 10.2 Filters and page in URL params (`q`, `category`, `sort`, `page`); a filter change resets `page`; back and forward work
-- [ ] 10.3 Query keys include all params; pagination keeps previous data
-- [ ] 10.4 Loading skeletons, empty state with "Clear filters", error state with Retry (works with `mp:mock=error`)
-- [ ] 10.5 Tests with Testing Library and `msw/node`: URL filtering, empty state, error state
-- [ ] Verify: every list state in the spec works and has at least one test
-- [ ] Verify: CI-equivalent commands pass
-- [ ] Report presented
+- [x] 10.1 Grid UI with cards, category chips with counts, sort select, pagination controls, results header
+- [x] 10.2 Filters and page in URL params (`q`, `category`, `sort`, `page`); a filter change resets `page`; back and forward work
+- [x] 10.3 Query keys include all params; pagination keeps previous data
+- [x] 10.4 Loading skeletons, empty state with "Clear filters", error state with Retry (works with `mp:mock=error`)
+- [x] 10.5 Tests with Testing Library and `msw/node`: URL filtering, empty state, error state
+- [x] Verify: every list state in the spec works and has at least one test
+  - Checked by hand in Chrome on the standalone catalog (grid, category chip, Clear filters). Skeleton, empty, error and pagination states are covered by tests only. Not run by hand: the shell on :3000.
+- [x] Verify: CI-equivalent commands pass
+  - `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check` run locally.
+  - Card "Add to cart" button and the title link to the detail page are not part of this step (11.1, 11.2).
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 11: Product detail and add-to-cart events

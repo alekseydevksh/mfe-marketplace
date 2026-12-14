@@ -1,0 +1,7 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mp-space-4);
+  margin-top: var(--mp-space-5);
+}
