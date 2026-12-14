@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 12**
+**Current step: Step 13**
 
 ## How to use this file
 
@@ -261,19 +261,22 @@ Branch: `step/12-cart-service` · Commit: `feat(cart): add headless cart service
 - [x] Verify: CI-equivalent commands pass
   - `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check`, `format:check` run locally.
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human
 
 ## Step 13: Cart page
 
 Reads: `specs/cart/spec.md`
 Branch: `step/13-cart-page` · Commit: `feat(cart): add cart page with line items and order summary`
 
-- [ ] 13.1 `/cart`: line items, stepper, remove, clear, summary (subtotal, shipping, total, free-shipping hint), empty state, Checkout button
-- [ ] 13.2 UI reads the store directly (not through events)
-- [ ] 13.3 Component tests: totals and shipping messages, stepper bounds, empty state, remove
+- [x] 13.1 `/cart`: line items, stepper, remove, clear, summary (subtotal, shipping, total, free-shipping hint), empty state, Checkout button
+  - The Checkout button navigates to `/cart/checkout`, which shows "Page not found" until Step 14.
+- [x] 13.2 UI reads the store directly (not through events)
+- [x] 13.3 Component tests: totals and shipping messages, stepper bounds, empty state, remove
 - [ ] Verify: the cart page reflects what was added in the catalog and survives reload; money is integer cents formatted by `Price`
-- [ ] Verify: CI-equivalent commands pass
-- [ ] Report presented
+  - Not ticked: I did not drive the shell in a browser. Covered by tests: lines and totals from the store, a line added after render appears, persistence is covered by the Step 12 store tests; money goes through `Price` only.
+- [x] Verify: CI-equivalent commands pass
+  - `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check`, `format:check` run locally.
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 14: Checkout
