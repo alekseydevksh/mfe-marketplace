@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 6**
+**Current step: Step 7**
 
 ## How to use this file
 
@@ -154,7 +154,7 @@ Plan mode: yes
 - [x] Verify: `pnpm build` produces `dist` with `mf-manifest.json`; CI-equivalent commands pass
   - `pnpm lint`, `typecheck`, `test`, `build` and `format:check` pass. `apps/shell/dist` holds `index.html`, `mf-manifest.json`, `mf-stats.json` and `remotes.json`.
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`d4a14a2 feat(shell): add host app with layout, routing and toast host` in `git log`)
 
 ## Step 7: Header remote and first federation
 
@@ -162,13 +162,16 @@ Reads: `specs/header/spec.md`, `specs/shell/spec.md`, `design.md` 3.3, 3.4, D7
 Branch: `step/07-header-remote` · Commit: `feat: add header remote and runtime remote loading in shell`
 Plan mode: yes
 
-- [ ] 7.1 `apps/header` as a Module Federation remote exposing `./Header`; port 3001; CORS on; standalone entry with a memory router
-- [ ] 7.2 Header UI: logo, nav with active state, search writing `q` to the URL, cart badge listening to `cart:updated` and emitting `cart:snapshot-request` on mount
-- [ ] 7.3 Shell: runtime registry loader reading `/remotes.json`, runtime `init` or `registerRemotes`, typed `loadRemoteModule` helper using `@mp/contracts` remote types
-- [ ] 7.4 Shell: first `RemoteBoundary` (Suspense fallback plus error boundary with Retry); mount the header in the layout
+- [x] 7.1 `apps/header` as a Module Federation remote exposing `./Header`; port 3001; CORS on; standalone entry with a memory router
+- [x] 7.2 Header UI: logo, nav with active state, search writing `q` to the URL, cart badge listening to `cart:updated` and emitting `cart:snapshot-request` on mount
+- [x] 7.3 Shell: runtime registry loader reading `/remotes.json`, runtime `init` or `registerRemotes`, typed `loadRemoteModule` helper using `@mp/contracts` remote types
+- [x] 7.4 Shell: first `RemoteBoundary` (Suspense fallback plus error boundary with Retry); mount the header in the layout
+  - Verified by unit tests only (the layout test uses a fake loader). That the real header loads from `remotes.json` and shares `react` and `react-router` with the shell has not been seen in a browser; see the open manual verify item below. The same applies to the CORS part of 7.1 (checked with curl only).
 - [ ] Verify: shell plus header run together and the header appears; stopping the header shows an error state in the header slot while the rest renders; the header also runs alone
-- [ ] Verify: CI-equivalent commands pass
-- [ ] Report presented
+  - Done by the agent: both dev servers start; the header manifest on :3001 lists `Header` and sends CORS for `http://localhost:3000`; the standalone page on :3001 and the shell routes on :3000 answer 200. Covered by tests: the header in a memory router, the standalone page, and `RemoteBoundary` load error, Retry and recovery. Still open (human, manual, the Chrome extension was not connected): shell and header together show the header; stopping the header shows the logo fallback with "Retry header" while the page keeps rendering; the header page on :3001 works in a real browser.
+- [x] Verify: CI-equivalent commands pass
+  - `pnpm lint`, `typecheck`, `test`, `build` and `format:check` pass. `lint:boundaries-check` and `e2e` do not exist yet.
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 8: Enforce boundaries
