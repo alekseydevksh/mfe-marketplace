@@ -1,0 +1,232 @@
+import type { Product } from '@mp/contracts';
+
+import { placeholderImage } from './placeholder-image';
+
+export const CATEGORY_NAMES = ['Electronics', 'Home', 'Books', 'Outdoor'] as const;
+export type CategoryName = (typeof CATEGORY_NAMES)[number];
+
+type SeedRow = readonly [
+  id: string,
+  title: string,
+  description: string,
+  priceCents: number,
+  rating: number,
+  stock: number,
+];
+
+const ROWS: Record<CategoryName, readonly SeedRow[]> = {
+  Electronics: [
+    [
+      'aurora-led-desk-lamp',
+      'Aurora LED Desk Lamp',
+      'Dimmable desk light with three color temperatures and a USB charging port.',
+      4900,
+      4.6,
+      34,
+    ],
+    [
+      'pulse-wireless-earbuds',
+      'Pulse Wireless Earbuds',
+      'Noise-reducing earbuds with eight hours of playback and a pocket charging case.',
+      7900,
+      4.4,
+      58,
+    ],
+    [
+      'nimbus-bluetooth-speaker',
+      'Nimbus Bluetooth Speaker',
+      'Water-resistant speaker with deep bass and a twelve hour battery.',
+      5900,
+      4.2,
+      21,
+    ],
+    [
+      'atlas-mechanical-keyboard',
+      'Atlas Mechanical Keyboard',
+      'Compact tenkeyless keyboard with hot-swappable switches and a braided cable.',
+      11900,
+      4.7,
+      12,
+    ],
+    [
+      'orbit-wireless-mouse',
+      'Orbit Wireless Mouse',
+      'Quiet ergonomic mouse that connects to three devices and charges over USB-C.',
+      2900,
+      4.1,
+      75,
+    ],
+    [
+      'vertex-usb-c-hub',
+      'Vertex USB-C Hub',
+      'Seven-port hub with HDMI, card reader and pass-through charging.',
+      3900,
+      3.9,
+      0,
+    ],
+  ],
+  Home: [
+    [
+      'ceramic-table-lamp',
+      'Ceramic Table Lamp',
+      'Hand-glazed base with a linen shade, made for bedside tables and reading corners.',
+      6400,
+      4.3,
+      18,
+    ],
+    [
+      'linen-throw-blanket',
+      'Linen Throw Blanket',
+      'Stonewashed linen blanket that gets softer with every wash.',
+      4200,
+      4.8,
+      40,
+    ],
+    [
+      'oak-wall-shelf',
+      'Oak Wall Shelf',
+      'Solid oak floating shelf with hidden brackets, sold with all mounting hardware.',
+      5600,
+      4.0,
+      9,
+    ],
+    [
+      'stoneware-mug-set',
+      'Stoneware Mug Set',
+      'Set of four glazed mugs, dishwasher and microwave safe.',
+      3400,
+      4.5,
+      63,
+    ],
+    [
+      'aroma-soy-candle',
+      'Aroma Soy Candle',
+      'Cedar and citrus candle that burns for about forty hours.',
+      1800,
+      4.2,
+      120,
+    ],
+    [
+      'cast-iron-skillet',
+      'Cast Iron Skillet',
+      'Pre-seasoned ten inch skillet that goes from the stove to the oven.',
+      3900,
+      4.9,
+      0,
+    ],
+  ],
+  Books: [
+    [
+      'the-quiet-compiler',
+      'The Quiet Compiler',
+      'A novel about a small team that rebuilds a language toolchain over one winter.',
+      2400,
+      4.5,
+      44,
+    ],
+    [
+      'micro-frontends-in-practice',
+      'Micro Frontends in Practice',
+      'Patterns, trade-offs and failure modes of splitting a web app across teams.',
+      3900,
+      4.7,
+      27,
+    ],
+    [
+      'a-field-guide-to-birds',
+      'A Field Guide to Birds',
+      'Illustrated guide to more than three hundred common birds and their calls.',
+      2800,
+      4.6,
+      31,
+    ],
+    [
+      'cooking-with-cast-iron',
+      'Cooking with Cast Iron',
+      'Seventy recipes for the skillet you already own, from breakfast to dessert.',
+      3200,
+      4.0,
+      16,
+    ],
+    [
+      'the-long-trail-home',
+      'The Long Trail Home',
+      'A walker crosses a continent on foot and writes down what she finds.',
+      1600,
+      3.8,
+      52,
+    ],
+    [
+      'designing-calm-interfaces',
+      'Designing Calm Interfaces',
+      'How to build software that respects attention, with worked examples.',
+      3500,
+      4.4,
+      23,
+    ],
+  ],
+  Outdoor: [
+    [
+      'trail-headlamp',
+      'Trail Headlamp',
+      'Rechargeable headlamp with a red night mode and a 300 lumen beam.',
+      2900,
+      4.3,
+      0,
+    ],
+    [
+      'summit-daypack-28l',
+      'Summit Daypack 28L',
+      'Lightweight pack with a hydration sleeve and a ventilated back panel.',
+      8900,
+      4.6,
+      19,
+    ],
+    [
+      'ember-camp-stove',
+      'Ember Camp Stove',
+      'Folding single-burner stove that boils a liter of water in under four minutes.',
+      5400,
+      4.1,
+      14,
+    ],
+    [
+      'ridge-trekking-poles',
+      'Ridge Trekking Poles',
+      'Pair of collapsible carbon poles with cork grips and quick locks.',
+      6900,
+      4.5,
+      26,
+    ],
+    [
+      'dawn-insulated-bottle',
+      'Dawn Insulated Bottle',
+      'Steel bottle that keeps drinks cold for a day or hot for twelve hours.',
+      2600,
+      4.7,
+      88,
+    ],
+    [
+      'basecamp-two-person-tent',
+      'Basecamp Two-Person Tent',
+      'Three-season tent that pitches in five minutes and packs to the size of a loaf.',
+      18900,
+      4.4,
+      7,
+    ],
+  ],
+};
+
+/** The 24 seed products in a fixed order (mock-api spec, Seed data). Same data on every start. */
+export const PRODUCTS: readonly Product[] = CATEGORY_NAMES.flatMap((category) =>
+  ROWS[category].map(([id, title, description, priceCents, rating, stock]) => ({
+    id,
+    title,
+    description,
+    priceCents,
+    category,
+    rating,
+    stock,
+    imageUrl: placeholderImage(id, title),
+  })),
+);

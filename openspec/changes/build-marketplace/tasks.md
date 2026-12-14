@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 8**
+**Current step: Step 9**
 
 ## How to use this file
 
@@ -192,22 +192,24 @@ Branch: `step/08-boundaries` · Commit: `chore(lint): enforce module boundaries 
 - [x] Verify: CI-equivalent commands pass
   - `pnpm format:check`, `lint`, `typecheck`, `test`, `build` and `lint:boundaries-check` pass. `e2e` does not exist yet.
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`d8a6bf4 chore(lint): enforce module boundaries between apps and packages` in `git log`)
 
 ## Step 9: Catalog remote scaffold and mock API
 
 Reads: `specs/catalog/spec.md`, `specs/mock-api/spec.md`, `design.md` 6.3, 6.4, D13
 Branch: `step/09-catalog-scaffold` · Commit: `feat(catalog): add catalog remote with mocked products api`
 
-- [ ] 9.1 `apps/catalog` remote exposing `./Routes` and `./mocks`; port 3002; standalone entry with its own MSW worker and memory router
-- [ ] 9.2 Seed data (24 products, 4 categories, deterministic placeholder images) and MSW handlers for `GET /api/products`, `/api/products/:id`, `/api/categories` with filtering, sorting, pagination and the `mp:mock` switch
-- [ ] 9.3 Own `QueryClient` and provider inside `./Routes`; API client with Zod parsing of responses
-- [ ] 9.4 Shell: start MSW before render when `PUBLIC_ENABLE_MOCKS` is true, load `./mocks` from each remote, register handlers; add `mockServiceWorker.js` to the shell `public`; `msw` as a shared singleton
-- [ ] 9.5 Shell route `/catalog/*` renders `catalog/Routes` through `RemoteBoundary` (a temporary list of titles is enough)
-- [ ] 9.6 Unit tests for handler filtering, sorting, pagination and the API client
-- [ ] 9.7 Re-check D13 with the real handlers: test `msw` not shared (remove it from `shared` in the shell and catalog) and record the decision (keep or drop `msw` from shared) in the design.md Decision log
-- [ ] Verify: `/catalog` in the shell shows titles from the mocked API; the catalog runs alone on port 3002
-- [ ] Verify: CI-equivalent commands pass
+- [x] 9.1 `apps/catalog` remote exposing `./Routes` and `./mocks`; port 3002; standalone entry with its own MSW worker and memory router
+- [x] 9.2 Seed data (24 products, 4 categories, deterministic placeholder images) and MSW handlers for `GET /api/products`, `/api/products/:id`, `/api/categories` with filtering, sorting, pagination and the `mp:mock` switch
+- [x] 9.3 Own `QueryClient` and provider inside `./Routes`; API client with Zod parsing of responses
+- [x] 9.4 Shell: start MSW before render when `PUBLIC_ENABLE_MOCKS` is true, load `./mocks` from each remote, register handlers; add `mockServiceWorker.js` to the shell `public`; `msw` as a shared singleton
+  - MSW 3 renamed `onUnhandledRequest` to `onUnhandledFrame` (`worker.start` option). Remotes that do not answer within 5 s are skipped.
+- [x] 9.5 Shell route `/catalog/*` renders `catalog/Routes` through `RemoteBoundary` (a temporary list of titles is enough)
+- [x] 9.6 Unit tests for handler filtering, sorting, pagination and the API client
+- [x] 9.7 Re-check D13 with the real handlers: test `msw` not shared (remove it from `shared` in the shell and catalog) and record the decision (keep or drop `msw` from shared) in the design.md Decision log
+  - Result: `msw` works shared and not shared (production builds in Chrome). Kept shared, see the Decision log entry of 2026-12-14.
+- [x] Verify: `/catalog` in the shell shows titles from the mocked API; the catalog runs alone on port 3002
+- [x] Verify: CI-equivalent commands pass
 - [ ] Report presented
 - [ ] Committed by human
 
