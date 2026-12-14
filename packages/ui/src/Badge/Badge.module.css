@@ -1,0 +1,29 @@
+.root {
+  display: inline-block;
+  padding: 0 var(--mp-space-2);
+  border-radius: var(--mp-radius-pill);
+  font-size: var(--mp-font-size-sm);
+  font-weight: var(--mp-font-weight-medium);
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+
+.neutral {
+  background: var(--mp-color-surface-strong);
+  color: var(--mp-color-text);
+}
+
+.primary {
+  background: var(--mp-color-primary);
+  color: var(--mp-color-on-primary);
+}
+
+.success {
+  background: var(--mp-color-success);
+  color: var(--mp-color-on-success);
+}
+
+.danger {
+  background: var(--mp-color-danger);
+  color: var(--mp-color-on-danger);
+}

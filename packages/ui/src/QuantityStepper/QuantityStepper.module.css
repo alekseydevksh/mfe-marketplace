@@ -1,0 +1,38 @@
+.root {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--mp-color-border);
+  border-radius: var(--mp-radius-md);
+  background: var(--mp-color-bg);
+}
+
+.button {
+  min-width: var(--mp-touch-target);
+  border: 0;
+  background: transparent;
+  font-size: var(--mp-font-size-lg);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--mp-color-surface-strong);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.button:focus-visible,
+.value:focus-visible {
+  outline: var(--mp-focus-ring);
+  outline-offset: var(--mp-focus-offset);
+}
+
+.value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3rem;
+  font-weight: var(--mp-font-weight-medium);
+}

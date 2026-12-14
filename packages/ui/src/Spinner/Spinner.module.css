@@ -1,0 +1,15 @@
+.root {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  border: 0.15em solid currentcolor;
+  border-right-color: transparent;
+  border-radius: var(--mp-radius-pill);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

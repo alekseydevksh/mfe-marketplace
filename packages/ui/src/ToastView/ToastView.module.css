@@ -1,0 +1,32 @@
+.root {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mp-space-2);
+  width: 100%;
+  padding: var(--mp-space-3) var(--mp-space-4);
+  border: 0;
+  border-radius: var(--mp-radius-md);
+  box-shadow: var(--mp-shadow-md);
+  text-align: start;
+  cursor: pointer;
+}
+
+.root:focus-visible {
+  outline: var(--mp-focus-ring);
+  outline-offset: var(--mp-focus-offset);
+}
+
+.info {
+  background: var(--mp-color-info);
+  color: var(--mp-color-on-info);
+}
+
+.success {
+  background: var(--mp-color-success);
+  color: var(--mp-color-on-success);
+}
+
+.error {
+  background: var(--mp-color-danger);
+  color: var(--mp-color-on-danger);
+}
