@@ -1,16 +1,23 @@
 import type { ComponentModule } from '@mp/contracts/remotes';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { createMemoryRouter } from 'react-router';
+import { createMemoryRouter, useLocation } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { describe, expect, it } from 'vitest';
 
 import { createAppRoutes } from '../router';
 
 const fakeHeader: ComponentModule = { default: () => <nav aria-label="Main">Fake header</nav> };
+function FakeCatalog() {
+  const { pathname } = useLocation();
+  return <h1>Catalog at {pathname}</h1>;
+}
+const fakeCatalog: ComponentModule = { default: FakeCatalog };
 
 function renderAt(path: string) {
   const router = createMemoryRouter(
-    createAppRoutes({ loadRemote: () => Promise.resolve(fakeHeader) }),
+    createAppRoutes({
+      loadRemote: (id) => Promise.resolve(id === 'catalog/Routes' ? fakeCatalog : fakeHeader),
+    }),
     { initialEntries: [path] },
   );
   render(<RouterProvider router={router} />);
@@ -39,11 +46,26 @@ describe('Layout and landmarks', () => {
 });
 
 describe('Routing', () => {
-  it('Root redirect: opening / ends on /catalog and shows the catalog', () => {
+  it('Root redirect: opening / ends on /catalog and shows the catalog', async () => {
     const router = renderAt('/');
 
     expect(router.state.location.pathname).toBe('/catalog');
-    expect(screen.getByRole('heading', { level: 1, name: 'Catalog' })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Catalog at /catalog' }),
+    ).toBeTruthy();
+  });
+
+  it('Catalog route: /catalog/* renders the catalog remote inside the layout', async () => {
+    renderAt('/catalog/aurora-led-desk-lamp');
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Catalog at /catalog/aurora-led-desk-lamp',
+      }),
+    ).toBeTruthy();
+    expect(screen.getByRole('banner')).toBeTruthy();
+    expect(screen.getByRole('contentinfo')).toBeTruthy();
   });
 
   it('Unknown path: Not Found is shown inside the normal layout', () => {
@@ -55,7 +77,6 @@ describe('Routing', () => {
   });
 
   it.each([
-    ['/catalog/42', 'Catalog'],
     ['/cart/checkout', 'Cart'],
     ['/about', 'About'],
   ])('deep link %s renders the %s page', (path, title) => {

@@ -483,3 +483,9 @@ Append entries here when a decision changes or a new one is made. Newest last. F
 - Reason: the human prefers to receive the PR text per step instead of a generic checklist. The checklist items stay covered by the Step Report and `WORKFLOW.md`.
 - Alternatives considered: keep the template (rejected by the human).
 - Affects: `specs/ci/spec.md`, section 5 file tree, Step 3 (3.6), `WORKFLOW.md` (the "Pull request text" part of the Step Report replaces the template).
+
+### 2026-12-14, Step 9: Keep `msw` shared (not required, kept for the spec)
+- Decision: keep `msw` in the shared singleton list (D13, section 6.1, `specs/mock-api` Ownership and placement).
+- Reason: with the real catalog handlers, production builds of the shell and the catalog showed the product list through the shell's one service worker with `msw` shared and with `msw` removed from `shared` (checked in Chrome, both variants). So sharing is not required. It stays because the mock-api spec says `msw` SHALL be a shared singleton, it costs nothing, and it avoids two copies of `msw` core if handlers ever rely on shared internal state. The human can drop it later by removing `msw` from `SHARED_SINGLETONS` in `@mp/config`.
+- Alternatives considered: remove `msw` from `shared` (works today, less coupling, one fewer shared version rule, but the spec and D13 would need a change).
+- Affects: D13, section 6.1, `specs/mock-api`.

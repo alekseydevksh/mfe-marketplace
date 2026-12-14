@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 
 import { setupContracts } from './contracts-setup';
+import { mocksEnabled, startMocks } from './mocks/start-mocks';
 import { registerRemotesFromRegistry } from './remotes/registry';
 import { createAppRouter } from './router';
 
@@ -16,13 +17,26 @@ registerRemotesFromRegistry().catch((error: unknown) => {
   console.warn('[shell] could not register remotes', error);
 });
 
-const container = document.getElementById('root');
-if (!container) {
-  throw new Error('Missing #root element in index.html');
+async function main(): Promise<void> {
+  const container = document.getElementById('root');
+  if (!container) {
+    throw new Error('Missing #root element in index.html');
+  }
+
+  // The worker must run before the first request, so mocks start before the first render.
+  if (mocksEnabled(import.meta.env.PUBLIC_ENABLE_MOCKS)) {
+    await startMocks().catch((error: unknown) => {
+      console.warn('[shell] could not start mocks', error);
+    });
+  }
+
+  createRoot(container).render(
+    <StrictMode>
+      <RouterProvider router={createAppRouter()} />
+    </StrictMode>,
+  );
 }
 
-createRoot(container).render(
-  <StrictMode>
-    <RouterProvider router={createAppRouter()} />
-  </StrictMode>,
-);
+main().catch((error: unknown) => {
+  console.error('[shell] failed to start', error);
+});
