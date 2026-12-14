@@ -6,10 +6,13 @@ describe('Scenario: Type check', () => {
   it('describes every exposed module of design 3.3', () => {
     expectTypeOf<RemoteModuleId>().toEqualTypeOf<
       | 'header/Header'
+      | 'header/DebugCrash'
       | 'catalog/Routes'
+      | 'catalog/DebugCrash'
       | 'catalog/mocks'
       | 'cart/Routes'
       | 'cart/CartService'
+      | 'cart/DebugCrash'
       | 'cart/mocks'
     >();
   });

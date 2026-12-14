@@ -36,6 +36,9 @@ function isComponent(value: unknown): boolean {
 
 const SHAPE_CHECKS: Record<RemoteModuleId, (mod: Record<string, unknown>) => boolean> = {
   'header/Header': (mod) => isComponent(mod.default),
+  'header/DebugCrash': (mod) => isComponent(mod.default),
+  'catalog/DebugCrash': (mod) => isComponent(mod.default),
+  'cart/DebugCrash': (mod) => isComponent(mod.default),
   'catalog/Routes': (mod) => isComponent(mod.default),
   'cart/Routes': (mod) => isComponent(mod.default),
   'cart/CartService': (mod) => typeof mod.init === 'function',

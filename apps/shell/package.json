@@ -17,6 +17,7 @@
     "@module-federation/enhanced": "2.9.7",
     "@mp/contracts": "workspace:*",
     "@mp/ui": "workspace:*",
+    "@sentry/react": "11.27.0",
     "msw": "3.0.10",
     "react": "19.3.1",
     "react-dom": "19.3.1",

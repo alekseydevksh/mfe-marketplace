@@ -8,9 +8,16 @@ import { RouterProvider } from 'react-router/dom';
 import { initCartService, reportCartUnavailable } from './cart/init-cart-service';
 import { setupContracts } from './contracts-setup';
 import { mocksEnabled, startMocks } from './mocks/start-mocks';
+import { initSentry } from './observability/sentry';
 import { registerRemotesFromRegistry } from './remotes/registry';
 import { createAppRouter } from './router';
 
+// Sentry first, so errors during start-up are captured. A no-op without a DSN.
+initSentry({
+  PUBLIC_SENTRY_DSN: import.meta.env.PUBLIC_SENTRY_DSN,
+  PUBLIC_SENTRY_ENV: import.meta.env.PUBLIC_SENTRY_ENV,
+  PUBLIC_APP_VERSION: import.meta.env.PUBLIC_APP_VERSION,
+});
 setupContracts();
 // Start fetching `remotes.json` now. A failure is not fatal: each RemoteBoundary shows an error
 // with Retry and loading a remote waits for the same registration.

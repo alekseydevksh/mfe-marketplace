@@ -29,4 +29,11 @@ describe('assertModuleShape', () => {
       expect(() => assertModuleShape(id, mod)).toThrow(RemoteLoadError);
     }
   });
+
+  it('accepts DebugCrash components of every remote and rejects a wrong shape', () => {
+    for (const id of ['header/DebugCrash', 'catalog/DebugCrash', 'cart/DebugCrash'] as const) {
+      expect(() => assertModuleShape(id, { default: () => null })).not.toThrow();
+      expect(() => assertModuleShape(id, { default: 1 })).toThrow(RemoteLoadError);
+    }
+  });
 });

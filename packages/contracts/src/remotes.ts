@@ -24,10 +24,14 @@ export interface MocksModule {
  */
 export interface RemoteModules {
   'header/Header': ComponentModule;
+  /** Throws on render. Only the shell's debug section mounts it (Step 17). */
+  'header/DebugCrash': ComponentModule;
   'catalog/Routes': ComponentModule;
+  'catalog/DebugCrash': ComponentModule;
   'catalog/mocks': MocksModule;
   'cart/Routes': ComponentModule;
   'cart/CartService': CartServiceModule;
+  'cart/DebugCrash': ComponentModule;
   'cart/mocks': MocksModule;
 }
 

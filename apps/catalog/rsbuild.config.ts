@@ -1,4 +1,4 @@
-import { defineMfeConfig } from '@mp/config/rsbuild';
+import { debugCrashExposes, defineMfeConfig } from '@mp/config/rsbuild';
 import { defineConfig, mergeRsbuildConfig } from '@rsbuild/core';
 
 // Vertical remote (design.md 3.2, 3.3): exposes `./Routes` and `./mocks` to the shell.
@@ -11,6 +11,7 @@ export default defineConfig(
       exposes: {
         './Routes': './src/exposes/routes.tsx',
         './mocks': './src/exposes/mocks.ts',
+        ...debugCrashExposes(),
       },
     }),
     {
