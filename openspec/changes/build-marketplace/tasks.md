@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 10**
+**Current step: Step 11**
 
 ## How to use this file
 
@@ -229,19 +229,21 @@ Branch: `step/10-catalog-list` · Commit: `feat(catalog): add product list with 
   - `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check` run locally.
   - Card "Add to cart" button and the title link to the detail page are not part of this step (11.1, 11.2).
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`2faad08 feat(catalog): add product list with url-driven filters, sorting and pagination` in `git log`)
 
 ## Step 11: Product detail and add-to-cart events
 
 Reads: `specs/catalog/spec.md`, `specs/contracts/spec.md`
 Branch: `step/11-product-detail` · Commit: `feat(catalog): add product details and cart:add events`
 
-- [ ] 11.1 `/catalog/:productId`: image, description, price, stock, quantity selector 1 to 10, "Add to cart" (disabled at stock 0), "Back to results" keeping params, 404 state
-- [ ] 11.2 "Add to cart" (also on list cards, quantity 1) calls `emit('cart:add', ...)` then `emit('ui:toast', ...)`
-- [ ] 11.3 Tests: correct payloads, disabled state, 404
+- [x] 11.1 `/catalog/:productId`: image, description, price, stock, quantity selector 1 to 10, "Add to cart" (disabled at stock 0), "Back to results" keeping params, 404 state
+- [x] 11.2 "Add to cart" (also on list cards, quantity 1) calls `emit('cart:add', ...)` then `emit('ui:toast', ...)`
+- [x] 11.3 Tests: correct payloads, disabled state, 404
 - [ ] Verify: clicking "Add to cart" shows a toast in the shell and the event is observable on `window`; the catalog imports nothing cart-related
-- [ ] Verify: CI-equivalent commands pass
-- [ ] Report presented
+  - Not ticked: the event payloads and order are covered by tests, and no catalog file imports anything from the cart (grep). I did not run the shell with the catalog in a browser to see the toast.
+- [x] Verify: CI-equivalent commands pass
+  - `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check` run locally.
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 12: Cart service (headless remote)

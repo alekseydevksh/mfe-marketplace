@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { Route, Routes } from 'react-router';
 
+import { ProductDetailPage } from './detail/ProductDetailPage';
 import { ProductListPage } from './list/ProductListPage';
 import { CatalogQueryProvider } from './query-client';
 
@@ -13,6 +14,7 @@ export function CatalogRoutes({ client }: { client?: QueryClient } = {}) {
     <CatalogQueryProvider client={client}>
       <Routes>
         <Route index element={<ProductListPage />} />
+        <Route path=":productId" element={<ProductDetailPage />} />
         <Route path="*" element={<p>Page not found.</p>} />
       </Routes>
     </CatalogQueryProvider>

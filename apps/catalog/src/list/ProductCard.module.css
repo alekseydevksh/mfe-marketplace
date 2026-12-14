@@ -27,3 +27,12 @@
   font-size: var(--mp-font-size-lg);
   font-weight: var(--mp-font-weight-bold);
 }
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
