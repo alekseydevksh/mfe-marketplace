@@ -9,10 +9,19 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import tseslint from 'typescript-eslint';
 
+import { boundariesRules } from './boundaries.mjs';
+
 const TS_FILES = ['**/*.{ts,tsx,mts,cts}'];
 
 export const baseConfig = defineConfig(
-  globalIgnores(['**/dist/**', '**/.turbo/**', '**/coverage/**', '**/node_modules/**']),
+  globalIgnores([
+    '**/dist/**',
+    '**/.turbo/**',
+    '**/coverage/**',
+    '**/node_modules/**',
+    // Deliberately wrong code, linted only by `pnpm lint:boundaries-check`.
+    '**/boundaries-fixtures/**',
+  ]),
   {
     linterOptions: { reportUnusedDisableDirectives: 'error' },
   },
@@ -58,4 +67,5 @@ export const baseConfig = defineConfig(
       'no-duplicate-imports': ['error', { allowSeparateTypeImports: true }],
     },
   },
+  ...boundariesRules,
 );

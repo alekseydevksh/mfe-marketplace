@@ -52,3 +52,6 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Boundary rules fire
+        run: pnpm lint:boundaries-check
