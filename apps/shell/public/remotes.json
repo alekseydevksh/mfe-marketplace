@@ -1,0 +1,5 @@
+{
+  "header": { "manifest": "http://localhost:3001/mf-manifest.json" },
+  "catalog": { "manifest": "http://localhost:3002/mf-manifest.json" },
+  "cart": { "manifest": "http://localhost:3003/mf-manifest.json" }
+}

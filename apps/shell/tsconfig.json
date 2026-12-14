@@ -1,0 +1,4 @@
+{
+  "extends": "@mp/config/tsconfig/react-app.json",
+  "include": ["src", "*.ts"]
+}
