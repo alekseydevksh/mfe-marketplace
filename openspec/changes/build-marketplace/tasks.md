@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 15**
+**Current step: Step 16**
 
 ## How to use this file
 
@@ -309,21 +309,24 @@ Branch: `step/15-polish` · Commit: `feat(header,shell): polish search, cart bad
 - [x] Verify: CI-equivalent commands pass
   - `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check`, `format:check` run locally.
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`d84aaf8 feat(header,shell): polish search, cart badge, toasts and focus handling` in `git log`)
 
 ## Step 16: Resilience
 
 Reads: `specs/shell/spec.md` (Remote isolation)
 Branch: `step/16-resilience` · Commit: `feat(shell): add resilient remote boundaries with fallbacks and retry`
 
-- [ ] 16.1 Harden `RemoteBoundary`: per-remote fallback UIs, retry with limited exponential backoff, load errors vs render errors, rest of the layout stays alive
-- [ ] 16.2 Use the Module Federation runtime error hook (`errorLoadRemote`) for load failures if available; otherwise handle in the boundary
-- [ ] 16.3 Assert the exposed module shape and treat a mismatch as a load error
-- [ ] 16.4 `docs/resilience.md`: how to stop a remote and what to expect
-- [ ] 16.5 Tests for `RemoteBoundary` (load error, render error, retry, fallback)
+- [x] 16.1 Harden `RemoteBoundary`: per-remote fallback UIs, retry with limited exponential backoff, load errors vs render errors, rest of the layout stays alive
+- [x] 16.2 Use the Module Federation runtime error hook (`errorLoadRemote`) for load failures if available; otherwise handle in the boundary
+  - Decided not to use the hook: it returns a fallback module, which hides the failure from the boundary (no Retry, no load versus render distinction, no Sentry tags in Step 17). Load failures are handled in the boundary. See `docs/resilience.md`.
+- [x] 16.3 Assert the exposed module shape and treat a mismatch as a load error
+- [x] 16.4 `docs/resilience.md`: how to stop a remote and what to expect
+- [x] 16.5 Tests for `RemoteBoundary` (load error, render error, retry, fallback)
 - [ ] Verify: stopping each remote in dev leaves the others usable with a clear fallback; Retry recovers once the remote is back
-- [ ] Verify: CI-equivalent commands pass
-- [ ] Report presented
+  - Not ticked: I did not stop remotes in a browser. Covered by tests: load error, render error, backoff, Retry recovery, invalid module shape. Steps in `docs/resilience.md` for the human.
+- [x] Verify: CI-equivalent commands pass
+  - `format:check`, `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check` run locally.
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 17: Observability with Sentry
