@@ -1,5 +1,5 @@
 import type { ComponentModule } from '@mp/contracts/remotes';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, useLocation } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { describe, expect, it } from 'vitest';
@@ -97,5 +97,45 @@ describe('Routing', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Cart at /cart/checkout' }),
     ).toBeTruthy();
+  });
+
+  it('Focus after navigation: going from the catalog to the cart moves focus to the cart heading', async () => {
+    const router = renderAt('/catalog');
+    await screen.findByRole('heading', { name: 'Catalog at /catalog' });
+
+    await act(() => router.navigate('/cart'));
+
+    const heading = await screen.findByRole('heading', { name: 'Cart at /cart' });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(heading);
+    });
+  });
+
+  it('does not move focus when only the search params change', async () => {
+    const router = renderAt('/catalog');
+    await screen.findByRole('heading', { name: 'Catalog at /catalog' });
+    const skipLink = screen.getByText('Skip to content');
+    skipLink.focus();
+
+    await act(() => router.navigate('/catalog?q=lamp'));
+
+    expect(document.activeElement).toBe(skipLink);
+  });
+
+  it('hands focus to the real heading when a remote replaces a placeholder heading', async () => {
+    const router = renderAt('/catalog');
+    await screen.findByRole('heading', { name: 'Catalog at /catalog' });
+
+    await act(() => router.navigate('/cart'));
+    const heading = await screen.findByRole('heading', { name: 'Cart at /cart' });
+    const replacement = document.createElement('h1');
+    replacement.textContent = 'Replaced';
+    act(() => {
+      heading.replaceWith(replacement);
+    });
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(replacement);
+    });
   });
 });

@@ -13,13 +13,17 @@ export function createAppRoutes(options: { loadRemote?: RemoteLoader } = {}): Ro
       element: <AppLayout loadRemote={options.loadRemote} />,
       children: [
         { index: true, element: <Navigate to="/catalog" replace /> },
+        // The keys matter: both routes render a RemoteBoundary at the same position, so without
+        // distinct keys React reuses one instance and keeps showing the previous remote.
         {
           path: 'catalog/*',
-          element: <RemoteBoundary id="catalog/Routes" load={options.loadRemote} />,
+          element: (
+            <RemoteBoundary key="catalog/Routes" id="catalog/Routes" load={options.loadRemote} />
+          ),
         },
         {
           path: 'cart/*',
-          element: <RemoteBoundary id="cart/Routes" load={options.loadRemote} />,
+          element: <RemoteBoundary key="cart/Routes" id="cart/Routes" load={options.loadRemote} />,
         },
         { path: 'about', element: <PlaceholderPage title="About" /> },
         { path: '*', element: <NotFoundPage /> },

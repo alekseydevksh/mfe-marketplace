@@ -1,10 +1,11 @@
 import { Button, Container } from '@mp/ui';
-import type { MouseEvent } from 'react';
+import { type MouseEvent, useRef } from 'react';
 import { Link, Outlet } from 'react-router';
 
 import { RemoteBoundary, type RemoteLoader } from '../remotes/RemoteBoundary';
 import { ToastHost } from '../toast/ToastHost';
 import styles from './AppLayout.module.css';
+import { useFocusOnRouteChange } from './use-focus-on-route-change';
 
 export const MAIN_ID = 'main';
 
@@ -34,6 +35,9 @@ function HeaderFallback({ retry }: { retry: () => void }) {
 }
 
 export function AppLayout({ loadRemote }: AppLayoutProps) {
+  const mainRef = useRef<HTMLElement>(null);
+  useFocusOnRouteChange(mainRef);
+
   return (
     <div className={styles.root}>
       <a className={styles.skipLink} href={`#${MAIN_ID}`} onClick={skipToContent}>
@@ -56,7 +60,7 @@ export function AppLayout({ loadRemote }: AppLayoutProps) {
           )}
         />
       </header>
-      <main id={MAIN_ID} tabIndex={-1} className={styles.main}>
+      <main id={MAIN_ID} ref={mainRef} tabIndex={-1} className={styles.main}>
         <Container>
           <Outlet />
         </Container>

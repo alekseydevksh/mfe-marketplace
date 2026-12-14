@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 14**
+**Current step: Step 15**
 
 ## How to use this file
 
@@ -293,21 +293,23 @@ Branch: `step/14-checkout` · Commit: `feat(cart): add checkout form and order c
 - [x] Verify: CI-equivalent commands pass
   - `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check`, `format:check` run locally.
 - [x] Report presented
-- [x] Committed by human (`4c49095 feat(cart): add cart page with line items and order summary` in `git log`)
+- [x] Committed by human (`3bbec09 feat(cart): add checkout form and order confirmation` in `git log`)
 
 ## Step 15: Header and shell polish
 
 Reads: `specs/header/spec.md`, `specs/shell/spec.md`
 Branch: `step/15-polish` · Commit: `feat(header,shell): polish search, cart badge, toasts and focus handling`
 
-- [ ] 15.1 Header search pre-filled from `q`, submit navigates with other params removed
-- [ ] 15.2 Badge `99+` above 99, accessible label, active nav state for nested routes
-- [ ] 15.3 Toast stacking limit 3, click to dismiss, pause on hover; focus moves to the main heading on route change
-- [ ] 15.4 Tests for the header (search navigation, badge states) and the toast host
+- [x] 15.1 Header search pre-filled from `q`, submit navigates with other params removed
+- [x] 15.2 Badge `99+` above 99, accessible label, active nav state for nested routes
+- [x] 15.3 Toast stacking limit 3, click to dismiss, pause on hover; focus moves to the main heading on route change
+- [x] 15.4 Tests for the header (search navigation, badge states) and the toast host
 - [ ] Verify: keyboard-only navigation works across header, catalog, cart and checkout; no console warnings
-- [ ] Verify: CI-equivalent commands pass
-- [ ] Report presented
-- [x] Committed by human (`4c49095 feat(cart): add cart page with line items and order summary` in `git log`)
+  - Not ticked: I did not drive the apps in a browser. Focus move, skip link, toast hover/click and header behavior are covered by tests.
+- [x] Verify: CI-equivalent commands pass
+  - `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check`, `format:check` run locally.
+- [x] Report presented
+- [ ] Committed by human
 
 ## Step 16: Resilience
 
@@ -322,7 +324,7 @@ Branch: `step/16-resilience` · Commit: `feat(shell): add resilient remote bound
 - [ ] Verify: stopping each remote in dev leaves the others usable with a clear fallback; Retry recovers once the remote is back
 - [ ] Verify: CI-equivalent commands pass
 - [ ] Report presented
-- [x] Committed by human (`4c49095 feat(cart): add cart page with line items and order summary` in `git log`)
+- [ ] Committed by human
 
 ## Step 17: Observability with Sentry
 
@@ -339,7 +341,7 @@ Plan mode: yes
 - [ ] Verify: without a DSN nothing is sent and nothing breaks; with a DSN (H3), a crash in the catalog debug component produces an event tagged `remote=catalog` (state clearly if you could not check this)
 - [ ] Verify: no token or DSN is committed; CI-equivalent commands pass
 - [ ] Report presented
-- [x] Committed by human (`4c49095 feat(cart): add cart page with line items and order summary` in `git log`)
+- [ ] Committed by human
 
 ## Step 18: Build info and Changesets
 
@@ -354,7 +356,7 @@ Branch: `step/18-build-info-changesets` · Commit: `feat: add build metadata, ab
 - [ ] Verify: after `pnpm changeset version` and a rebuild, `/about` shows the new version for the changed app only
 - [ ] Verify: CI-equivalent commands pass
 - [ ] Report presented
-- [x] Committed by human (`4c49095 feat(cart): add cart page with line items and order summary` in `git log`)
+- [ ] Committed by human
 
 ## Step 19: State-sharing experiment (temporary branch)
 
@@ -368,7 +370,7 @@ Branch: human creates `experiment/shared-state` first, then `step/19-state-adr` 
 - [ ] 19.5 On `main` only: write `docs/adr/0003-state-sharing-between-remotes.md` with a table of real numbers and a decision (events and per-remote state, and when shared state would be chosen)
 - [ ] Verify: the ADR contains measured numbers and a clear decision; `main` has no experiment code
 - [ ] Report presented
-- [x] Committed by human (`4c49095 feat(cart): add cart page with line items and order summary` in `git log`)
+- [ ] Committed by human
 
 ## Step 20: End-to-end tests
 
@@ -405,7 +407,7 @@ Plan mode: yes
 - [ ] Verify: production builds run locally with the production `remotes.json` pointed at local preview servers; CI-equivalent commands pass
 - [ ] Verify (human, after deploy): redeploying one remote does not redeploy the others and the change is visible after a shell reload
 - [ ] Report presented
-- [x] Committed by human (`4c49095 feat(cart): add cart page with line items and order summary` in `git log`)
+- [ ] Committed by human
 
 ## Step 22 (optional): Session stub
 
@@ -418,7 +420,7 @@ Branch: `step/22-session-stub` · Commit: `feat: add session events between shel
 - [ ] 22.4 Tests for event handling in header and shell
 - [ ] Verify: signing in changes the header and pre-fills checkout; nothing imports across apps; CI-equivalent commands pass
 - [ ] Report presented
-- [x] Committed by human (`4c49095 feat(cart): add cart page with line items and order summary` in `git log`)
+- [ ] Committed by human
 
 ## Step 23: Documentation and release
 
