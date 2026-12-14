@@ -14,6 +14,7 @@ One job, `verify`, runs in this order and fails on the first non-zero exit:
 4. `pnpm typecheck`
 5. `pnpm test`
 6. `pnpm build`
+7. `pnpm lint:boundaries-check` (proves the boundary lint rules fire, see `docs/boundaries.md`)
 
 Details:
 
@@ -31,8 +32,7 @@ Details:
 - **Dependabot** (`.github/dependabot.yml`): npm and GitHub Actions, weekly,
   grouped. Its pull requests go through the same checks.
 
-Later steps add `lint:boundaries-check` (Step 8), the changeset check (Step 18)
-and the `e2e` job (Step 20).
+Later steps add the changeset check (Step 18) and the `e2e` job (Step 20).
 
 ## Reproduce CI locally
 
@@ -43,6 +43,7 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm lint:boundaries-check
 ```
 
 ## Branch protection (human task H2)

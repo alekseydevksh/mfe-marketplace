@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 7**
+**Current step: Step 8**
 
 ## How to use this file
 
@@ -172,23 +172,26 @@ Plan mode: yes
 - [x] Verify: CI-equivalent commands pass
   - `pnpm lint`, `typecheck`, `test`, `build` and `format:check` pass. `lint:boundaries-check` and `e2e` do not exist yet.
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`1e0db81 feat(header,shell): add header remote and runtime remote loading` in `git log`)
 
 ## Step 8: Enforce boundaries
 
 Reads: `design.md` 6.2, D12
 Branch: `step/08-boundaries` · Commit: `chore(lint): enforce module boundaries between apps and packages`
 
-- [ ] 8.1 Configure `eslint-plugin-boundaries` (flat config): element types `shell`, `remote` apps, `package-config`, `package-contracts`, `package-ui`
+- [x] 8.1 Configure `eslint-plugin-boundaries` (flat config): element types `shell`, `remote` apps, `package-config`, `package-contracts`, `package-ui`
   - Step 0 note: boundaries 7 needs the `import/resolver` node setting with TypeScript extensions and uses the `boundaries/dependencies` rule (design.md section 7, item 16).
-- [ ] 8.2 Rules: apps do not import other apps; remotes do not import remote specifiers (`header/*`, `catalog/*`, `cart/*`) other than their own; packages do not import apps
+- [x] 8.2 Rules: apps do not import other apps; remotes do not import remote specifiers (`header/*`, `catalog/*`, `cart/*`) other than their own; packages do not import apps
+  - Added `no-restricted-syntax` selectors for dynamic `import('cart/Routes')`, which `no-restricted-imports` does not see (found by a fixture).
+  - Review round 1: the `files` globs were relative to each workspace config and matched nothing in real lint. They now use an absolute `basePath`. The check now lints fixtures with the real `baseConfig`, and workspace-name rules also cover dynamic imports and upward package imports.
   - Step 0 note: keep `no-restricted-imports` for app package names next to boundaries, and add a fixture that imports an app by its workspace name (`@mp/catalog`). Boundaries alone does not catch it.
-- [ ] 8.3 `docs/boundaries.md` with the rules and an example violation
-- [ ] 8.4 Fixture files that violate each rule (excluded from normal lint) and `pnpm lint:boundaries-check` that asserts ESLint reports errors for them
-- [ ] 8.5 Add `lint:boundaries-check` to the CI `verify` job
-- [ ] Verify: `pnpm lint` passes on real code; `pnpm lint:boundaries-check` passes (rules fire on fixtures)
-- [ ] Verify: CI-equivalent commands pass
-- [ ] Report presented
+- [x] 8.3 `docs/boundaries.md` with the rules and an example violation
+- [x] 8.4 Fixture files that violate each rule (excluded from normal lint) and `pnpm lint:boundaries-check` that asserts ESLint reports errors for them
+- [x] 8.5 Add `lint:boundaries-check` to the CI `verify` job
+- [x] Verify: `pnpm lint` passes on real code; `pnpm lint:boundaries-check` passes (rules fire on fixtures)
+- [x] Verify: CI-equivalent commands pass
+  - `pnpm format:check`, `lint`, `typecheck`, `test`, `build` and `lint:boundaries-check` pass. `e2e` does not exist yet.
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 9: Catalog remote scaffold and mock API
