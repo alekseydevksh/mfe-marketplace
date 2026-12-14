@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@module-federation/enhanced": "2.9.7",
     "@mp/contracts": "workspace:*",
     "@mp/ui": "workspace:*",
     "react": "19.3.1",
