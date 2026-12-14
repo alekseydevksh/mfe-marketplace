@@ -13,12 +13,14 @@ export function createAppRoutes(options: { loadRemote?: RemoteLoader } = {}): Ro
       element: <AppLayout loadRemote={options.loadRemote} />,
       children: [
         { index: true, element: <Navigate to="/catalog" replace /> },
-        // The cart remote replaces its placeholder in Step 12.
         {
           path: 'catalog/*',
           element: <RemoteBoundary id="catalog/Routes" load={options.loadRemote} />,
         },
-        { path: 'cart/*', element: <PlaceholderPage title="Cart" /> },
+        {
+          path: 'cart/*',
+          element: <RemoteBoundary id="cart/Routes" load={options.loadRemote} />,
+        },
         { path: 'about', element: <PlaceholderPage title="About" /> },
         { path: '*', element: <NotFoundPage /> },
       ],
