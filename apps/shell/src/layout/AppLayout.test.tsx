@@ -12,11 +12,20 @@ function FakeCatalog() {
   return <h1>Catalog at {pathname}</h1>;
 }
 const fakeCatalog: ComponentModule = { default: FakeCatalog };
+function FakeCart() {
+  const { pathname } = useLocation();
+  return <h1>Cart at {pathname}</h1>;
+}
+const fakeCart: ComponentModule = { default: FakeCart };
+const fakeRemotes: Record<string, ComponentModule> = {
+  'catalog/Routes': fakeCatalog,
+  'cart/Routes': fakeCart,
+};
 
 function renderAt(path: string) {
   const router = createMemoryRouter(
     createAppRoutes({
-      loadRemote: (id) => Promise.resolve(id === 'catalog/Routes' ? fakeCatalog : fakeHeader),
+      loadRemote: (id) => Promise.resolve(fakeRemotes[id] ?? fakeHeader),
     }),
     { initialEntries: [path] },
   );
@@ -76,12 +85,17 @@ describe('Routing', () => {
     expect(screen.getByRole('contentinfo')).toBeTruthy();
   });
 
-  it.each([
-    ['/cart/checkout', 'Cart'],
-    ['/about', 'About'],
-  ])('deep link %s renders the %s page', (path, title) => {
-    renderAt(path);
+  it('deep link /about renders the About page', () => {
+    renderAt('/about');
 
-    expect(screen.getByRole('heading', { level: 1, name: title })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'About' })).toBeTruthy();
+  });
+
+  it('deep link /cart/checkout renders the cart remote', async () => {
+    renderAt('/cart/checkout');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Cart at /cart/checkout' }),
+    ).toBeTruthy();
   });
 });

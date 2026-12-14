@@ -5,6 +5,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 
+import { initCartService, reportCartUnavailable } from './cart/init-cart-service';
 import { setupContracts } from './contracts-setup';
 import { mocksEnabled, startMocks } from './mocks/start-mocks';
 import { registerRemotesFromRegistry } from './remotes/registry';
@@ -30,11 +31,20 @@ async function main(): Promise<void> {
     });
   }
 
+  // The cart service must listen before any route can emit `cart:add` (design.md gotcha 9).
+  // If the cart remote is down the shell continues without it.
+  const cart = await initCartService();
+
   createRoot(container).render(
     <StrictMode>
       <RouterProvider router={createAppRouter()} />
     </StrictMode>,
   );
+
+  // The toast host listens only once it is mounted, so report after the first paint.
+  if (cart.status === 'unavailable') {
+    setTimeout(reportCartUnavailable, 0);
+  }
 }
 
 main().catch((error: unknown) => {

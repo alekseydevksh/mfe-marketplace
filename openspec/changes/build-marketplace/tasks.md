@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 11**
+**Current step: Step 12**
 
 ## How to use this file
 
@@ -244,21 +244,23 @@ Branch: `step/11-product-detail` · Commit: `feat(catalog): add product details 
 - [x] Verify: CI-equivalent commands pass
   - `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check` run locally.
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`2e227e9 feat(catalog): add product details and cart:add events` in `git log`)
 
 ## Step 12: Cart service (headless remote)
 
 Reads: `specs/cart/spec.md`, `design.md` D10, D11
 Branch: `step/12-cart-service` · Commit: `feat(cart): add headless cart service with zustand store and event bridge`
 
-- [ ] 12.1 `apps/cart` remote exposing `./Routes` (placeholder), `./CartService`, `./mocks` (empty); port 3003; standalone entry
-- [ ] 12.2 Zustand store with `persist` (`mp:cart:v1`): add (increment, clamp 10), setQuantity, remove, clear; selectors for totals and the shipping rule
-- [ ] 12.3 `CartService.init()`: subscribes to `cart:add`, `cart:remove`, `cart:snapshot-request`; emits `cart:updated` after each change and on request; syncs across tabs via `storage`; returns dispose
-- [ ] 12.4 Shell: load `cart/CartService` and `init()` it before rendering routes; continue without it (with a toast) if it is down
-- [ ] 12.5 Vitest: store logic (add, increment, clamp, remove, totals, free shipping at exactly 10000 and below), service (events in and out, invalid events ignored and reported, snapshot reply, dispose)
+- [x] 12.1 `apps/cart` remote exposing `./Routes` (placeholder), `./CartService`, `./mocks` (empty); port 3003; standalone entry
+- [x] 12.2 Zustand store with `persist` (`mp:cart:v1`): add (increment, clamp 10), setQuantity, remove, clear; selectors for totals and the shipping rule
+- [x] 12.3 `CartService.init()`: subscribes to `cart:add`, `cart:remove`, `cart:snapshot-request`; emits `cart:updated` after each change and on request; syncs across tabs via `storage`; returns dispose
+- [x] 12.4 Shell: load `cart/CartService` and `init()` it before rendering routes; continue without it (with a toast) if it is down
+- [x] 12.5 Vitest: store logic (add, increment, clamp, remove, totals, free shipping at exactly 10000 and below), service (events in and out, invalid events ignored and reported, snapshot reply, dispose)
 - [ ] Verify: with all apps running, adding from the catalog updates the header badge; reload keeps it; two tabs stay in sync
-- [ ] Verify: CI-equivalent commands pass
-- [ ] Report presented
+  - Not ticked: I did not drive the shell in a browser. Covered by tests instead: service events in and out, persistence, `storage` rehydrate between two stores. By curl: `pnpm dev` served the cart manifest on :3003 exposing `./Routes`, `./CartService`, `./mocks`, and the shell on :3000 answered 200.
+- [x] Verify: CI-equivalent commands pass
+  - `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check`, `format:check` run locally.
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 13: Cart page
