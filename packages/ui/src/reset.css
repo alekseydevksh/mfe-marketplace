@@ -1,0 +1,38 @@
+/* Minimal reset. Imported once by the shell (design 6.6); not part of any component. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--mp-color-bg);
+  color: var(--mp-color-text);
+  font-family: var(--mp-font-family);
+  font-size: var(--mp-font-size-md);
+  line-height: var(--mp-line-height);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

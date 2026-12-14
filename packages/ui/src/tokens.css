@@ -1,0 +1,68 @@
+/* Design tokens. Every value used by a component comes from here (design 6.6).
+   Text colors are chosen for WCAG AA contrast on their intended backgrounds. */
+:root {
+  /* Surfaces and text */
+  --mp-color-bg: #ffffff;
+  --mp-color-surface: #f6f6f9;
+  --mp-color-surface-strong: #ececf2;
+  --mp-color-border: #c9c9d6;
+  --mp-color-text: #1a1a24;
+  --mp-color-text-muted: #5a5a6a;
+
+  /* Brand */
+  --mp-color-primary: #3a3ad0;
+  --mp-color-primary-hover: #2d2db0;
+  --mp-color-on-primary: #ffffff;
+
+  /* Status */
+  --mp-color-danger: #b3261e;
+  --mp-color-danger-hover: #8f1d17;
+  --mp-color-on-danger: #ffffff;
+  --mp-color-success: #17663a;
+  --mp-color-on-success: #ffffff;
+  --mp-color-info: #1f5a9e;
+  --mp-color-on-info: #ffffff;
+  --mp-color-star: #b36b00;
+  --mp-color-star-empty: #c9c9d6;
+  --mp-color-skeleton: #e4e4ec;
+  --mp-color-skeleton-highlight: #f2f2f7;
+  --mp-color-focus: #1f5a9e;
+
+  /* Spacing */
+  --mp-space-1: 0.25rem;
+  --mp-space-2: 0.5rem;
+  --mp-space-3: 0.75rem;
+  --mp-space-4: 1rem;
+  --mp-space-5: 1.5rem;
+  --mp-space-6: 2rem;
+  --mp-space-7: 3rem;
+
+  /* Radii */
+  --mp-radius-sm: 0.25rem;
+  --mp-radius-md: 0.5rem;
+  --mp-radius-lg: 0.75rem;
+  --mp-radius-pill: 999px;
+
+  /* Typography */
+  --mp-font-family:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mp-font-size-sm: 0.875rem;
+  --mp-font-size-md: 1rem;
+  --mp-font-size-lg: 1.25rem;
+  --mp-font-size-xl: 1.75rem;
+  --mp-font-weight-normal: 400;
+  --mp-font-weight-medium: 500;
+  --mp-font-weight-bold: 700;
+  --mp-line-height: 1.5;
+
+  /* Elevation and layering */
+  --mp-shadow-sm: 0 1px 2px rgb(26 26 36 / 12%);
+  --mp-shadow-md: 0 4px 12px rgb(26 26 36 / 18%);
+  --mp-z-toast: 1000;
+
+  /* Layout */
+  --mp-container-max: 72rem;
+  --mp-focus-ring: 0.125rem solid var(--mp-color-focus);
+  --mp-focus-offset: 0.125rem;
+  --mp-touch-target: 2.5rem;
+}

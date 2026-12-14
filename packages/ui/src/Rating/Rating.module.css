@@ -1,0 +1,21 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mp-space-1);
+  font-size: var(--mp-font-size-sm);
+}
+
+.stars {
+  position: relative;
+  display: inline-block;
+  color: var(--mp-color-star-empty);
+  letter-spacing: 0.1em;
+}
+
+.filled {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  color: var(--mp-color-star);
+  white-space: nowrap;
+}

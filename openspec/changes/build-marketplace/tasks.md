@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 4**
+**Current step: Step 5**
 
 ## How to use this file
 
@@ -118,20 +118,22 @@ Branch: `step/04-contracts` · Commit: `feat(contracts): add zod event schemas, 
   - Verified: no `sentry` string in the package. `react` and `msw` are optional peer dependencies, used only by the subpaths `@mp/contracts/remotes` (type imports, erased at build) and `@mp/contracts/react`. The root entry imports neither. Revision 2: `remotes.ts` moved out of the root entry into the `./remotes` subpath (review finding), so an app without `msw` can still typecheck against the root.
 - [x] Verify: `pnpm lint`, `typecheck`, `test`, `build` pass (CI-equivalent)
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`5037e23 feat(contracts): add zod event schemas, typed emit/on and remote module types` in `git log`)
 
 ## Step 5: UI package
 
 Reads: `design.md` D16, 6.6, 6.8
 Branch: `step/05-ui` · Commit: `feat(ui): add design tokens and base components`
 
-- [ ] 5.1 `packages/ui` (`@mp/ui`) as an internal source package; `tokens.css` with `--mp-*` variables and a separate minimal reset
-- [ ] 5.2 Components with CSS Modules: `Button` (variants, loading), `Card`, `Badge`, `Skeleton`, `Spinner`, `Container`, `VisuallyHidden`, `Price`, `Rating`, `QuantityStepper`, `ToastView`
-- [ ] 5.3 Export `uiVersion` from package.json for build info
-- [ ] 5.4 Tests for `Price` (integer cents, `Intl`) and `QuantityStepper` (keyboard and bounds 1 to 10)
-- [ ] Verify: components are typed, accessible and use only tokens; `pnpm --filter @mp/ui test` passes
-- [ ] Verify: CI-equivalent commands pass
-- [ ] Report presented
+- [x] 5.1 `packages/ui` (`@mp/ui`) as an internal source package; `tokens.css` with `--mp-*` variables and a separate minimal reset
+- [x] 5.2 Components with CSS Modules: `Button` (variants, loading), `Card`, `Badge`, `Skeleton`, `Spinner`, `Container`, `VisuallyHidden`, `Price`, `Rating`, `QuantityStepper`, `ToastView`
+- [x] 5.3 Export `uiVersion` from package.json for build info
+- [x] 5.4 Tests for `Price` (integer cents, `Intl`) and `QuantityStepper` (keyboard and bounds 1 to 10)
+  - Step 5 note: `QuantityStepper` follows the ARIA spinbutton pattern (focus the value, Arrow Up/Down, Home, End); its +/- buttons are `tabIndex=-1` so keyboard users get one tab stop. Extra tests cover `Button`, `ToastView`, `Rating` and `uiVersion`. The ui specs have no `#### Scenario` blocks for these components, so there is no scenario-to-test mapping; the shell Toast host scenarios are covered in Steps 6 and 15.
+- [x] Verify: components are typed, accessible and use only tokens; `pnpm --filter @mp/ui test` passes
+  - Verified: `tsc --noEmit` passes, a grep finds no hex/rgb/hsl color in any component CSS Module, and 21 tests pass. Not checked in a real browser: no app consumes `@mp/ui` yet (first use in Step 6), so visual rendering and color contrast were not looked at.
+- [x] Verify: CI-equivalent commands pass
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 6: Shell skeleton
