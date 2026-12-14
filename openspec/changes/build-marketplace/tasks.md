@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 5**
+**Current step: Step 6**
 
 ## How to use this file
 
@@ -134,7 +134,7 @@ Branch: `step/05-ui` · Commit: `feat(ui): add design tokens and base components
   - Verified: `tsc --noEmit` passes, a grep finds no hex/rgb/hsl color in any component CSS Module, and 21 tests pass. Not checked in a real browser: no app consumes `@mp/ui` yet (first use in Step 6), so visual rendering and color contrast were not looked at.
 - [x] Verify: CI-equivalent commands pass
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`8c600f9 feat(ui): add design tokens and base components` in `git log`)
 
 ## Step 6: Shell skeleton
 
@@ -142,14 +142,18 @@ Reads: `specs/shell/spec.md`, `design.md` 3.4, 3.5, 6.1, section 7 (gotchas)
 Branch: `step/06-shell-skeleton` · Commit: `feat(shell): add host app with layout, routing and toast host`
 Plan mode: yes
 
-- [ ] 6.1 `apps/shell`: Rsbuild + React + TypeScript, async bootstrap (`index.ts` imports `./bootstrap`), Module Federation host config with `shared` as in design 6.1 and no static remotes
+- [x] 6.1 `apps/shell`: Rsbuild + React + TypeScript, async bootstrap (`index.ts` imports `./bootstrap`), Module Federation host config with `shared` as in design 6.1 and no static remotes
   - Step 0 note: React Router 8. Import `RouterProvider` from `react-router/dom` and `createBrowserRouter` from `react-router` (design.md section 7, item 14). Do not mix development and production builds of the shell and a remote when testing (item 12).
-- [ ] 6.2 Layout: skip link, header slot placeholder, `main`, footer, toast host (subscribes to `ui:toast`, renders `ToastView`)
-- [ ] 6.3 `createBrowserRouter`: `/` redirect to `/catalog`, placeholder pages for `/catalog/*`, `/cart/*`, `/about`, Not Found; SPA history fallback; dev port 3000
-- [ ] 6.4 `public/remotes.json` with local manifest URLs (not used yet); `configureContracts` with a console-warning `onInvalid`
+- [x] 6.2 Layout: skip link, header slot placeholder, `main`, footer, toast host (subscribes to `ui:toast`, renders `ToastView`)
+- [x] 6.3 `createBrowserRouter`: `/` redirect to `/catalog`, placeholder pages for `/catalog/*`, `/cart/*`, `/about`, Not Found; SPA history fallback; dev port 3000
+- [x] 6.4 `public/remotes.json` with local manifest URLs (not used yet); `configureContracts` with a console-warning `onInvalid`
 - [ ] Verify: dev server works, routes work, a toast fired from the console (`window.dispatchEvent(new CustomEvent('mp:ui:toast', { detail: { v: 1, kind: 'info', message: 'hi' } }))`) is shown
-- [ ] Verify: `pnpm build` produces `dist` with `mf-manifest.json`; CI-equivalent commands pass
-- [ ] Report presented
+  - Done by the agent: dev server on :3000 answers 200 `text/html` for `/`, `/catalog`, `/catalog/42`, `/cart/checkout`, `/about` and an unknown path (history fallback), serves `/remotes.json`, and sends CORS for an allowed origin. Routes and the toast are covered by Testing Library tests (memory router, `mp:ui:toast` event, fake timers).
+  - Reported by the human in a real browser: `/catalog/42` shows the Catalog placeholder (expected, `catalog/*` is a splat) and `/does-not-exist` shows Not Found.
+  - Still open (human, manual): the toast fired from the console appears and disappears, and the browser console has no errors. The agent could not check these (the Chrome extension was not connected). Tick after checking.
+- [x] Verify: `pnpm build` produces `dist` with `mf-manifest.json`; CI-equivalent commands pass
+  - `pnpm lint`, `typecheck`, `test`, `build` and `format:check` pass. `apps/shell/dist` holds `index.html`, `mf-manifest.json`, `mf-stats.json` and `remotes.json`.
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 7: Header remote and first federation
