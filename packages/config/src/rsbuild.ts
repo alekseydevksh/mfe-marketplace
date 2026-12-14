@@ -49,6 +49,16 @@ export interface MfeConfigOptions {
   env?: NodeJS.ProcessEnv;
 }
 
+/**
+ * The `./DebugCrash` expose, only when the build has `PUBLIC_ENABLE_DEBUG=true`. A normal build
+ * does not ship a module whose only purpose is to throw (Step 17).
+ */
+export function debugCrashExposes(env: NodeJS.ProcessEnv = process.env): Record<string, string> {
+  return env.PUBLIC_ENABLE_DEBUG === 'true'
+    ? { './DebugCrash': './src/exposes/debug-crash.tsx' }
+    : {};
+}
+
 /** An env var that is unset or empty counts as missing. */
 function nonEmpty(value: string | undefined): string | undefined {
   return value === undefined || value === '' ? undefined : value;
@@ -111,6 +121,7 @@ function readGitShaFromGit(): string {
  *
  * - CORS is an origin allowlist, never `true` (design.md section 7, item 13).
  * - A production remote needs an absolute asset prefix from `PUBLIC_ASSET_PREFIX` (item 11).
+ * - Hidden source maps for Sentry only with `PUBLIC_SOURCE_MAPS=true` in a production build (Step 17).
  * - Module Federation type generation is off (dynamic remotes, decision log 2026-12-13).
  */
 export function defineMfeConfig(options: MfeConfigOptions): RsbuildConfig {
@@ -154,7 +165,15 @@ export function defineMfeConfig(options: MfeConfigOptions): RsbuildConfig {
         'import.meta.env.PUBLIC_GIT_SHA': JSON.stringify(gitSha),
       },
     },
-    output: assetPrefix ? { assetPrefix } : {},
+    output: {
+      ...(assetPrefix ? { assetPrefix } : {}),
+      // Hidden source maps (no `sourceMappingURL` comment) only when asked for with
+      // `PUBLIC_SOURCE_MAPS=true`, so a normal build never leaves maps in `dist/`. The upload
+      // script (`scripts/sentry-upload.mjs`) injects debug IDs, uploads them and deletes the maps.
+      ...(env.NODE_ENV === 'production' && env.PUBLIC_SOURCE_MAPS === 'true'
+        ? { sourceMap: { js: 'hidden-source-map' as const } }
+        : {}),
+    },
     server: {
       port: options.port,
       strictPort: true,

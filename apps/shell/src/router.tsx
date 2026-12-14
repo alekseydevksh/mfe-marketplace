@@ -1,8 +1,8 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 
 import { AppLayout } from './layout/AppLayout';
+import { AboutPage } from './pages/AboutPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { PlaceholderPage } from './pages/Placeholder';
 import { RemoteBoundary, type RemoteLoader } from './remotes/RemoteBoundary';
 
 /** Route table. Shared with tests, which run it in a memory router. */
@@ -25,7 +25,7 @@ export function createAppRoutes(options: { loadRemote?: RemoteLoader } = {}): Ro
           path: 'cart/*',
           element: <RemoteBoundary key="cart/Routes" id="cart/Routes" load={options.loadRemote} />,
         },
-        { path: 'about', element: <PlaceholderPage title="About" /> },
+        { path: 'about', element: <AboutPage loadRemote={options.loadRemote} /> },
         { path: '*', element: <NotFoundPage /> },
       ],
     },

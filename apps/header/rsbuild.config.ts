@@ -1,4 +1,4 @@
-import { defineMfeConfig } from '@mp/config/rsbuild';
+import { debugCrashExposes, defineMfeConfig } from '@mp/config/rsbuild';
 import { defineConfig, mergeRsbuildConfig } from '@rsbuild/core';
 
 // Horizontal remote (design.md 3.2, 3.3): exposes `./Header` to the shell. Running alone,
@@ -8,7 +8,7 @@ export default defineConfig(
     defineMfeConfig({
       name: 'header',
       port: 3001,
-      exposes: { './Header': './src/exposes/header.tsx' },
+      exposes: { './Header': './src/exposes/header.tsx', ...debugCrashExposes() },
     }),
     {
       html: { title: 'Header (standalone)' },

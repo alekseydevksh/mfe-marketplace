@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { afterAll, describe, expect, it, vi } from 'vitest';
 
-import { createShared, defineMfeConfig, resolveBuildInfo } from './rsbuild';
+import { createShared, debugCrashExposes, defineMfeConfig, resolveBuildInfo } from './rsbuild';
 
 const tempDirs: string[] = [];
 
@@ -114,6 +114,34 @@ describe('defineMfeConfig', () => {
       env: { ...env, PUBLIC_ASSET_PREFIX: 'https://catalog.example.com/' },
     });
     expect(prefixed.output?.assetPrefix).toBe('https://catalog.example.com/');
+  });
+
+  it('emits hidden source maps only in production builds that ask for them', () => {
+    const prod = { ...env, NODE_ENV: 'production' };
+    const none = defineMfeConfig({ name: 'probe', port: 1, root, env: prod });
+    expect(none.output?.sourceMap).toBeUndefined();
+    const dev = defineMfeConfig({
+      name: 'probe',
+      port: 1,
+      root,
+      env: { ...env, PUBLIC_SOURCE_MAPS: 'true' },
+    });
+    expect(dev.output?.sourceMap).toBeUndefined();
+    const maps = defineMfeConfig({
+      name: 'probe',
+      port: 1,
+      root,
+      env: { ...prod, PUBLIC_SOURCE_MAPS: 'true' },
+    });
+    expect(maps.output?.sourceMap).toEqual({ js: 'hidden-source-map' });
+  });
+
+  it('exposes DebugCrash only in debug builds', () => {
+    expect(debugCrashExposes({})).toEqual({});
+    expect(debugCrashExposes({ PUBLIC_ENABLE_DEBUG: 'false' })).toEqual({});
+    expect(Object.keys(debugCrashExposes({ PUBLIC_ENABLE_DEBUG: 'true' }))).toEqual([
+      './DebugCrash',
+    ]);
   });
 
   it('warns when a remote is built for production without PUBLIC_ASSET_PREFIX', () => {

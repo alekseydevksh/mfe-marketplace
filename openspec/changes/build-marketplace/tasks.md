@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 16**
+**Current step: Step 17**
 
 ## How to use this file
 
@@ -327,7 +327,7 @@ Branch: `step/16-resilience` · Commit: `feat(shell): add resilient remote bound
 - [x] Verify: CI-equivalent commands pass
   - `format:check`, `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check` run locally.
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`9902573 feat(shell): add resilient remote boundaries with fallbacks and retry` in `git log`)
 
 ## Step 17: Observability with Sentry
 
@@ -335,15 +335,21 @@ Reads: `design.md` 6.5, D14
 Branch: `step/17-sentry` · Commit: `feat: add sentry with per-remote tagging and source map upload scripts`
 Plan mode: yes
 
-- [ ] 17.1 Shell: single `Sentry.init` driven by env vars (no-op without `PUBLIC_SENTRY_DSN`), release `shell@<version>`, low trace sample rate, PII scrubbing in `beforeSend`
-- [ ] 17.2 `RemoteBoundary` captures with tags `remote`, `remote_version` (from `meta.json`, cached), `module`; contract violations become breadcrumbs
-- [ ] 17.3 Debug section on `/about` (only when `PUBLIC_ENABLE_DEBUG=true`) with a `./DebugCrash` component exposed by each remote
-- [ ] 17.4 `scripts/sentry-upload.mjs`: per app `sentry-cli sourcemaps inject` and `upload` with env vars only; enable source maps in production builds
-- [ ] 17.5 `docs/adr/0005-sentry-in-federated-apps.md`
+- [x] 17.1 Shell: single `Sentry.init` driven by env vars (no-op without `PUBLIC_SENTRY_DSN`), release `shell@<version>`, low trace sample rate, PII scrubbing in `beforeSend`
+  - `apps/shell/src/observability/sentry.ts`. Docs deviation: `@sentry/react` 11 has no `sendDefaultPii`; `dataCollection` collects everything when unset, so it is set explicitly. See ADR 0005.
+- [x] 17.2 `RemoteBoundary` captures with tags `remote`, `remote_version` (from `meta.json`, cached), `module`; contract violations become breadcrumbs
+  - `remote_version` is `unknown` until Step 18 writes `meta.json`.
+- [x] 17.3 Debug section on `/about` (only when `PUBLIC_ENABLE_DEBUG=true`) with a `./DebugCrash` component exposed by each remote
+- [x] 17.4 `scripts/sentry-upload.mjs`: per app `sentry-cli sourcemaps inject` and `upload` with env vars only; enable source maps in production builds
+- [x] 17.5 `docs/adr/0005-sentry-in-federated-apps.md`
 - [ ] 17.6 Carried over from Step 0 (item 0.2): run `sentry-cli sourcemaps inject` on a built app first and confirm debug IDs appear in the JS files, then run `upload` with a real token (H3). Record the result in the ADR
-- [ ] Verify: without a DSN nothing is sent and nothing breaks; with a DSN (H3), a crash in the catalog debug component produces an event tagged `remote=catalog` (state clearly if you could not check this)
-- [ ] Verify: no token or DSN is committed; CI-equivalent commands pass
-- [ ] Report presented
+  - Not ticked. `inject` ran on a real build (with `PUBLIC_SOURCE_MAPS=true`) and debug IDs appear in the JS files and maps. `upload` was not run: no auth token yet (H3). Recorded in the ADR. To finish: `PUBLIC_SOURCE_MAPS=true pnpm build --force`, then `pnpm sentry:upload` with the token, then check a production-build crash in Sentry for readable frames.
+- [x] Verify: without a DSN nothing is sent and nothing breaks; with a DSN (H3), a crash in the catalog debug component produces an event tagged `remote=catalog` (state clearly if you could not check this)
+  - With a DSN: the human ran `pnpm dev` with `PUBLIC_ENABLE_DEBUG=true` and clicked the three crash buttons. `sentry issue events` showed three events tagged `remote=catalog|header|cart`, `module=<remote>/DebugCrash`, `error_kind=render`, `remote_version=unknown` (no `meta.json` before Step 18).
+  - Without a DSN: covered by a unit test (`sentry.test.ts`: `Sentry.init` is not called), not checked in a browser.
+- [x] Verify: no token or DSN is committed; CI-equivalent commands pass
+  - `format:check`, `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check` run locally; `git diff` has no token or DSN.
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 18: Build info and Changesets

@@ -1,8 +1,12 @@
 import type { ComponentModule } from '@mp/contracts/remotes';
+import * as Sentry from '@sentry/react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { resetRemoteVersionCacheForTests } from '../observability/remote-version';
 import { RemoteBoundary, type RemoteLoader } from './RemoteBoundary';
+
+vi.mock('@sentry/react', () => ({ captureException: vi.fn(), addBreadcrumb: vi.fn() }));
 
 const header: ComponentModule = { default: () => <p>Header is here</p> };
 /** Advances fake timers inside `act`, so React applies the Suspense updates they cause. */
@@ -238,6 +242,74 @@ describe('RemoteBoundary', () => {
       await advance(10_000);
 
       expect(load).toHaveBeenCalledTimes(5);
+    });
+  });
+
+  describe('error reporting', () => {
+    beforeEach(() => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      resetRemoteVersionCacheForTests();
+      vi.mocked(Sentry.captureException).mockClear();
+      // `remotes.json`, then the remote's `meta.json`.
+      vi.stubGlobal(
+        'fetch',
+        vi.fn((url: string) =>
+          Promise.resolve(
+            url.endsWith('remotes.json')
+              ? Response.json({ catalog: { manifest: 'http://localhost:3002/mf-manifest.json' } })
+              : Response.json({ version: '1.4.2' }),
+          ),
+        ),
+      );
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    it('Remote render crash: reports an event tagged with the remote and still shows the fallback', async () => {
+      const Crash = () => {
+        throw new Error('render boom');
+      };
+      const load: RemoteLoader = () => Promise.resolve({ default: Crash });
+      render(<RemoteBoundary id="catalog/Routes" load={load} backoff={noBackoff} />);
+
+      expect((await screen.findByRole('alert')).textContent).toContain('ran into a problem');
+      await vi.waitFor(() => expect(Sentry.captureException).toHaveBeenCalledTimes(1));
+      const [error, hint] = vi.mocked(Sentry.captureException).mock.calls[0] ?? [];
+      expect((error as Error).message).toBe('render boom');
+      expect(hint).toMatchObject({
+        tags: {
+          remote: 'catalog',
+          remote_version: '1.4.2',
+          module: 'catalog/Routes',
+          error_kind: 'render',
+        },
+      });
+    });
+
+    it('reports a load error with the kind "load" and version "unknown" when meta.json is missing', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(() => Promise.resolve(new Response('nope', { status: 404 }))),
+      );
+      const load: RemoteLoader = () => Promise.reject(new Error('manifest down'));
+      render(<RemoteBoundary id="cart/Routes" load={load} backoff={noBackoff} />);
+
+      await screen.findByRole('alert');
+      await vi.waitFor(() => expect(Sentry.captureException).toHaveBeenCalledTimes(1));
+      expect(vi.mocked(Sentry.captureException).mock.calls[0]?.[1]).toMatchObject({
+        tags: { remote: 'cart', remote_version: 'unknown', error_kind: 'load' },
+      });
+    });
+
+    it('reports the same error once and ignores a missing DebugCrash module', async () => {
+      const load: RemoteLoader = () => Promise.reject(new Error('not exposed'));
+      render(<RemoteBoundary id="header/DebugCrash" load={load} backoff={noBackoff} />);
+      await screen.findByRole('alert');
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(Sentry.captureException).not.toHaveBeenCalled();
     });
   });
 });

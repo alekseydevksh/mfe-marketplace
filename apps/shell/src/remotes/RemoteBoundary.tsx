@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 
+import { reportRemoteError } from '../observability/report-remote-error';
 import { loadRemoteModule } from './load-remote-module';
 import { assertModuleShape, RemoteLoadError } from './module-shape';
 import { type RemoteErrorKind, RemoteFallback } from './RemoteFallback';
@@ -47,6 +48,7 @@ export interface RemoteBoundaryProps {
 }
 
 interface ErrorBoundaryProps {
+  onError: (error: Error, componentStack: string | null | undefined) => void;
   fallback: (error: Error) => ReactNode;
   children: ReactNode;
 }
@@ -59,8 +61,8 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, { error: Error | null 
   }
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
-    // Sentry capture with remote tags is added in Step 17.
     console.error('[RemoteBoundary]', error, info.componentStack);
+    this.props.onError(error, info.componentStack);
   }
 
   override render(): ReactNode {
@@ -150,6 +152,12 @@ export function RemoteBoundary({
   return (
     <ErrorBoundary
       key={attempt.n}
+      onError={(error, componentStack) =>
+        reportRemoteError(id, error, {
+          kind: error instanceof RemoteLoadError ? 'load' : 'render',
+          componentStack,
+        })
+      }
       fallback={(error) => {
         const kind: RemoteErrorKind = error instanceof RemoteLoadError ? 'load' : 'render';
         return fallback ? (

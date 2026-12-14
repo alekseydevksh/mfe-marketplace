@@ -1,4 +1,4 @@
-import { defineMfeConfig } from '@mp/config/rsbuild';
+import { debugCrashExposes, defineMfeConfig } from '@mp/config/rsbuild';
 import { defineConfig, mergeRsbuildConfig } from '@rsbuild/core';
 
 // Vertical remote with a headless service (design.md D11, 3.3): exposes `./Routes`,
@@ -12,6 +12,7 @@ export default defineConfig(
         './Routes': './src/exposes/routes.tsx',
         './CartService': './src/exposes/cart-service.ts',
         './mocks': './src/exposes/mocks.ts',
+        ...debugCrashExposes(),
       },
     }),
     {
