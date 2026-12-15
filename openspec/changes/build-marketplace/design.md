@@ -489,3 +489,9 @@ Append entries here when a decision changes or a new one is made. Newest last. F
 - Reason: with the real catalog handlers, production builds of the shell and the catalog showed the product list through the shell's one service worker with `msw` shared and with `msw` removed from `shared` (checked in Chrome, both variants). So sharing is not required. It stays because the mock-api spec says `msw` SHALL be a shared singleton, it costs nothing, and it avoids two copies of `msw` core if handlers ever rely on shared internal state. The human can drop it later by removing `msw` from `SHARED_SINGLETONS` in `@mp/config`.
 - Alternatives considered: remove `msw` from `shared` (works today, less coupling, one fewer shared version rule, but the spec and D13 would need a change).
 - Affects: D13, section 6.1, `specs/mock-api`.
+
+### 2026-12-15, Step 19: Keep one QueryClient and store per remote
+- Decision: D10 and 6.3 stay as written. Shared `@tanstack/react-query` and `zustand` are not adopted.
+- Reason: the measured experiment (ADR 0003) showed +1 percent JavaScript, the same API requests and no duplicated library bytes on the catalog page, and the shared cart store coupled the header to the cart's store shape without a compile-time check.
+- Alternatives considered: shared Query only (revisit when a second remote uses Query); shared Zustand store (rejected).
+- Affects: D10, section 6.3, `docs/adr/0003-state-sharing-between-remotes.md`.
