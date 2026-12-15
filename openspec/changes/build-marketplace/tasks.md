@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 17**
+**Current step: Step 18**
 
 ## How to use this file
 
@@ -350,21 +350,28 @@ Plan mode: yes
 - [x] Verify: no token or DSN is committed; CI-equivalent commands pass
   - `format:check`, `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check` run locally; `git diff` has no token or DSN.
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`514f174 feat: add sentry with per-remote tagging and source map upload scripts` in `git log`)
 
 ## Step 18: Build info and Changesets
 
 Reads: `specs/shell/spec.md` (Build info), `design.md` D15
 Branch: `step/18-build-info-changesets` · Commit: `feat: add build metadata, about page and changesets workflow`
 
-- [ ] 18.1 `scripts/write-meta.mjs` after each build writes `dist/meta.json` (name, version, git sha, build time, `@mp/ui` and `@mp/contracts` versions)
-- [ ] 18.2 `/about` page: table from `remotes.json` plus each `meta.json`, with "unavailable" rows
-- [ ] 18.3 Changesets for a private monorepo (versioning private packages without publishing), all apps and packages included, first changeset, scripts `changeset` and `version-packages`
-- [ ] 18.4 `PUBLIC_APP_VERSION` from each app's package.json so bumps show in `meta.json` and Sentry tags
-- [ ] 18.5 `docs/versioning.md`; add a changeset check job to CI (fails PRs that change an app or package without a changeset, except docs and CI only)
-- [ ] Verify: after `pnpm changeset version` and a rebuild, `/about` shows the new version for the changed app only
-- [ ] Verify: CI-equivalent commands pass
-- [ ] Report presented
+- [x] 18.1 `scripts/write-meta.mjs` after each build writes `dist/meta.json` (name, version, git sha, build time, `@mp/ui` and `@mp/contracts` versions)
+  - Each app's `build` script is `rsbuild build && node ../../scripts/write-meta.mjs`. Test: `packages/config/src/write-meta.test.ts`.
+- [x] 18.2 `/about` page: table from `remotes.json` plus each `meta.json`, with "unavailable" rows
+  - `apps/shell/src/pages/build-info.ts` and `BuildInfoTable.tsx`. The shell's own `/meta.json` is the first row. Not checked in a browser, only in tests.
+- [x] 18.3 Changesets for a private monorepo (versioning private packages without publishing), all apps and packages included, first changeset, scripts `changeset` and `version-packages`
+  - `@changesets/cli` 3.2.0 (pinned in `docs/stack-verification.md`), config written by hand, first changeset `.changeset/build-info-meta.md`.
+- [x] 18.4 `PUBLIC_APP_VERSION` from each app's package.json so bumps show in `meta.json` and Sentry tags
+  - `defineMfeConfig` already defined it (Step 17). `meta.json` uses the same rules, and `remote_version` in Sentry now reads that file.
+- [x] 18.5 `docs/versioning.md`; add a changeset check job to CI (fails PRs that change an app or package without a changeset, except docs and CI only)
+  - Job `changeset` in `ci.yml`: `pnpm changeset status --since=origin/<base>`. Not run in GitHub yet. Locally `changeset status --since=main` fails without a changeset as expected.
+- [x] Verify: after `pnpm changeset version` and a rebuild, `/about` shows the new version for the changed app only
+  - Run in a copy of the repo (not in this working tree): a changeset for `@mp/catalog` only, `changeset version`, rebuild. Only `apps/catalog/dist/meta.json` changed (0.0.0 to 0.1.0, new build time). The other three kept their values. The `/about` table itself was not opened in a browser. The scenario "Independent deploy is visible" is covered by `build-info.test.ts`.
+- [x] Verify: CI-equivalent commands pass
+  - `format:check`, `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check` run locally.
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 19: State-sharing experiment (temporary branch)

@@ -10,6 +10,7 @@
   },
   "scripts": {
     "build": "turbo run build",
+    "changeset": "changeset",
     "dev": "turbo run dev",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -17,9 +18,11 @@
     "lint:boundaries-check": "node packages/config/scripts/check-boundaries.mjs",
     "sentry:upload": "node scripts/sentry-upload.mjs",
     "test": "turbo run test",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "version-packages": "changeset version"
   },
   "devDependencies": {
+    "@changesets/cli": "3.2.0",
     "@mp/config": "workspace:*",
     "@sentry/cli": "4.8.0",
     "eslint": "10.17.0",

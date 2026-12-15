@@ -32,7 +32,12 @@ Details:
 - **Dependabot** (`.github/dependabot.yml`): npm and GitHub Actions, weekly,
   grouped. Its pull requests go through the same checks.
 
-Later steps add the changeset check (Step 18) and the `e2e` job (Step 20).
+A second job, `changeset`, runs on pull requests only. It runs
+`pnpm changeset status --since=origin/<base>` and fails when a file inside an
+app or a package changed without a changeset. Docs, CI and root config are
+outside the packages, so they need none (see `docs/versioning.md`).
+
+Later steps add the `e2e` job (Step 20).
 
 ## Reproduce CI locally
 
@@ -52,10 +57,10 @@ Do this once, after the first green run of `verify`. In GitHub:
 **Settings > Branches > Add branch ruleset** (or classic rule) for `main`:
 
 - [ ] Require a pull request before merging (no direct pushes to `main`).
-- [ ] Require status checks to pass before merging. Required check: `verify`.
+- [ ] Require status checks to pass before merging. Required checks: `verify` and `changeset`.
 - [ ] Require branches to be up to date before merging.
 - [ ] Block force pushes.
 - [ ] Restrict deletions.
 
-When Step 18 and Step 20 land, add the changeset check and `e2e` to the
+When Step 20 lands, add `e2e` to the
 required checks.

@@ -55,3 +55,31 @@ jobs:
 
       - name: Boundary rules fire
         run: pnpm lint:boundaries-check
+
+  changeset:
+    name: changeset
+    # Only pull requests have a base branch to compare with.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # `changeset status` compares with the base branch, so it needs the full history.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # Fails when a file inside an app or package changed and no changeset was added. Changes
+      # outside them (docs, CI, root config) need none. Use `pnpm changeset --empty` for a change
+      # inside a package that needs no release.
+      - name: Changeset present
+        run: pnpm changeset status --since=origin/${{ github.base_ref }}

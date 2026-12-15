@@ -6,6 +6,7 @@ import {
   RemoteBoundary,
   type RemoteLoader,
 } from '../remotes/RemoteBoundary';
+import { BuildInfoTable, type BuildInfoTableProps } from './BuildInfoTable';
 
 const DEBUG_MODULES: ComponentRemoteId[] = [
   'header/DebugCrash',
@@ -17,16 +18,20 @@ export interface AboutPageProps {
   /** Shows the crash buttons. Defaults to `PUBLIC_ENABLE_DEBUG === 'true'`. */
   debug?: boolean;
   loadRemote?: RemoteLoader;
+  /** Replaces the build info lookup, for tests. */
+  loadBuildInfo?: BuildInfoTableProps['load'];
 }
 
-/** Build info table arrives in Step 18. Until then `/about` holds the debug section only. */
+/** Build info for every app, and (only with `PUBLIC_ENABLE_DEBUG=true`) the crash buttons. */
 export function AboutPage({
   debug = import.meta.env.PUBLIC_ENABLE_DEBUG === 'true',
   loadRemote,
+  loadBuildInfo,
 }: AboutPageProps) {
   return (
     <section>
       <h1>About</h1>
+      <BuildInfoTable load={loadBuildInfo} />
       {debug ? <DebugSection loadRemote={loadRemote} /> : null}
     </section>
   );

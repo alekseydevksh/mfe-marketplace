@@ -87,12 +87,14 @@ describe('scrubEvent, transaction and frame variables', () => {
 });
 
 describe('scrubText performance', () => {
-  it('stays fast on long strings that look almost like a match', () => {
+  // Linear code needs about 0.1 s here on a laptop, a slow CI runner about 1 s. A quadratic pattern
+  // would need minutes, so a generous limit still catches it without making the test flaky.
+  it('stays linear on long strings that look almost like a match', () => {
     const start = performance.now();
     scrubText('address'.repeat(30_000));
     scrubText('a'.repeat(200_000));
     scrubText('a.'.repeat(100_000));
-    expect(performance.now() - start).toBeLessThan(1000);
+    expect(performance.now() - start).toBeLessThan(5000);
   });
 });
 
