@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 19**
+**Current step: Step 20**
 
 ## How to use this file
 
@@ -392,26 +392,38 @@ Branch: human creates `experiment/shared-state` first, then `step/19-state-adr` 
 - [x] Verify: the ADR contains measured numbers and a clear decision; `main` has no experiment code
   - Checked: no `experiments/` folder and no `__mpCartStore` or `cart/CartStore` in the working tree of this branch (see the report).
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`5dd451d docs: add ADR on state sharing between micro-frontends` in `git log`)
 
 ## Step 20: End-to-end tests
 
 Reads: all specs (scenarios become tests), `specs/ci/spec.md`
 Branch: `step/20-e2e` · Commit: `test(e2e): add playwright flows for browsing, cart, checkout and failures`
 
-- [ ] 20.1 `e2e/` with Playwright (Chromium only); `webServer` starts production builds of all four apps on fixed ports with mocks enabled; script `pnpm e2e`; HTML report gitignored
-- [ ] 20.2 Spec: home redirects to the catalog and 12 items render
-- [ ] 20.3 Spec: header search filters the list and the URL contains `q`
-- [ ] 20.4 Spec: category and sort update the URL and results; the Back button restores state
-- [ ] 20.5 Spec: add to cart from list and detail updates the badge
-- [ ] 20.6 Spec: cart quantity, remove, free-shipping message, reload keeps the cart
-- [ ] 20.7 Spec: checkout validation, success, cart cleared, badge hidden
-- [ ] 20.8 Spec: resilience, block the catalog manifest with `page.route`; shell and header still work; fallback and Retry recover after unblocking
-- [ ] 20.9 Spec: contract violation, dispatch an invalid `mp:cart:add` from `page.evaluate`; cart unchanged and no crash
-- [ ] 20.10 Spec: independent deploy simulation, serve a modified `remotes.json` pointing the catalog to a second build; `/about` shows the new catalog version and unchanged shell build
-- [ ] 20.11 Add the `e2e` job to CI (build, run, upload the report on failure) and mention it in `docs/ci.md` as a new required check
-- [ ] Verify: `pnpm e2e` passes locally from a clean build; CI-equivalent commands pass
-- [ ] Report presented
+- [x] 20.1 `e2e/` with Playwright (Chromium only); `webServer` starts production builds of all four apps on fixed ports with mocks enabled; script `pnpm e2e`; HTML report gitignored
+  - New workspace package `e2e/` (`@mp/e2e`, Playwright 1.66.0, Chromium). `pnpm e2e:build` builds the apps into `e2e/.build/`, `pnpm e2e` serves them on 3000 to 3003 (plus 3012, 3021, 3022) with `e2e/scripts/serve.mjs` and runs the tests. The HTML report is gitignored (`playwright-report/`).
+- [x] 20.2 Spec: home redirects to the catalog and 12 items render
+  - `e2e/tests/browse.spec.ts` (root redirect, first page, counts).
+- [x] 20.3 Spec: header search filters the list and the URL contains `q`
+  - `browse.spec.ts` (header search, prefill).
+- [x] 20.4 Spec: category and sort update the URL and results; the Back button restores state
+  - `browse.spec.ts` (shareable link, filter resets page, Back button, empty results).
+- [x] 20.5 Spec: add to cart from list and detail updates the badge
+  - `cart.spec.ts` (list, detail with quantity, badge label, toast, `mp:cart:add` event on `window`).
+- [x] 20.6 Spec: cart quantity, remove, free-shipping message, reload keeps the cart
+  - `cart.spec.ts` (quantity stepper, remove, clear, free shipping, reload, two tabs) and `checkout.spec.ts`.
+- [x] 20.7 Spec: checkout validation, success, cart cleared, badge hidden
+  - `checkout.spec.ts` (validation, API failure with Retry, success, empty cart redirect, confirmation after reload).
+- [x] 20.8 Spec: resilience, block the catalog manifest with `page.route`; shell and header still work; fallback and Retry recover after unblocking
+  - `resilience.spec.ts`. Deviation: not `page.route`. The MSW service worker answers the page's requests and Playwright does not route them (probed: `request` events fire, `page.route` never runs). A "switch" server (`serve.mjs --switch`, ports 3021 and 3022) serves the same build and answers 503 while down; the test points `remotes.json` at it. Header-down is covered too.
+- [x] 20.9 Spec: contract violation, dispatch an invalid `mp:cart:add` from `page.evaluate`; cart unchanged and no crash
+  - `contracts.spec.ts` (negative, float and zero quantity payloads, version mismatch, a valid event afterwards).
+- [x] 20.10 Spec: independent deploy simulation, serve a modified `remotes.json` pointing the catalog to a second build; `/about` shows the new catalog version and unchanged shell build
+  - `independent-deploy.spec.ts`. A second catalog build (version 9.9.9, port 3012) and a `remotes.json` rewrite with `context.route`. Only the catalog row changes.
+- [x] 20.11 Add the `e2e` job to CI (build, run, upload the report on failure) and mention it in `docs/ci.md` as a new required check
+  - Job `e2e` in `ci.yml` (Chromium install, `pnpm e2e:build`, `pnpm e2e`, `actions/upload-artifact@v7` on failure). `docs/ci.md` has a section and the required-check list. Not run on GitHub yet.
+- [x] Verify: `pnpm e2e` passes locally from a clean build; CI-equivalent commands pass
+  - `pnpm e2e:build` then `pnpm e2e`: 37 passed. Three repeats with CI settings (`CI=1`, 2 workers): 111 of 111 passed. `format:check`, `lint`, `typecheck`, `test`, `build` and `lint:boundaries-check` pass.
+- [x] Report presented
 - [ ] Committed by human (then the human adds `e2e` to the required checks)
 
 ## Step 21: Deployment and independent deploys
