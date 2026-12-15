@@ -1,0 +1,27 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--mp-font-size-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--mp-space-2) var(--mp-space-3);
+  border-bottom: 1px solid var(--mp-color-border);
+  text-align: left;
+}
+
+.table thead th {
+  background: var(--mp-color-surface);
+}
+
+.caption {
+  padding-bottom: var(--mp-space-2);
+  color: var(--mp-color-text-muted);
+  text-align: left;
+}
+
+.unavailable {
+  color: var(--mp-color-text-muted);
+  font-style: italic;
+}
