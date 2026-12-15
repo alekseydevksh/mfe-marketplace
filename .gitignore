@@ -27,3 +27,6 @@ blob-report/
 # Logs
 *.log
 pnpm-debug.log*
+
+# e2e build copies
+e2e/.build/

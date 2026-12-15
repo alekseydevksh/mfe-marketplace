@@ -12,6 +12,8 @@
     "build": "turbo run build",
     "changeset": "changeset",
     "dev": "turbo run dev",
+    "e2e": "pnpm --filter @mp/e2e run e2e",
+    "e2e:build": "pnpm --filter @mp/e2e run build:apps",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "turbo run lint",

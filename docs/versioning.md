@@ -5,6 +5,9 @@ Every app and package has its own version, managed with [Changesets](https://git
 versions and writes changelogs (`"privatePackages": { "version": true, "tag": false }` in
 `.changeset/config.json`).
 
+`@mp/e2e` (the Playwright suite) is the one workspace package that is not versioned: it is listed
+under `ignore` in `.changeset/config.json`, so a change to the tests needs no changeset.
+
 ## Why
 
 - An explicit, reviewable record of what changed in each app or package, and by how much.
