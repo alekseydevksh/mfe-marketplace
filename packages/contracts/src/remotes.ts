@@ -12,6 +12,11 @@ export interface CartServiceModule {
   init(): () => void;
 }
 
+/** EXPERIMENT (Step 19): `cart/CartStore` exposes the live Zustand store. */
+export interface CartStoreModule {
+  cartStore: unknown;
+}
+
 /** `./mocks` of a remote: the MSW handlers the shell registers in one worker. */
 export interface MocksModule {
   handlers: RequestHandler[];
@@ -31,6 +36,7 @@ export interface RemoteModules {
   'catalog/mocks': MocksModule;
   'cart/Routes': ComponentModule;
   'cart/CartService': CartServiceModule;
+  'cart/CartStore': CartStoreModule;
   'cart/DebugCrash': ComponentModule;
   'cart/mocks': MocksModule;
 }

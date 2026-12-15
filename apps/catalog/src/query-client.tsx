@@ -1,5 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { type ReactNode, useState } from 'react';
+import { QueryClient, QueryClientContext, QueryClientProvider } from '@tanstack/react-query';
+import { type ReactNode, useContext, useState } from 'react';
 
 /** One client per remote, never shared with other remotes (design.md D10, 6.3). */
 export function createCatalogQueryClient(): QueryClient {
@@ -23,6 +23,9 @@ export function CatalogQueryProvider({
   children: ReactNode;
   client?: QueryClient;
 }) {
+  // EXPERIMENT (Step 19, variant 1): use the client of the host when there is one.
+  const inherited = useContext(QueryClientContext);
   const [ownClient] = useState(() => client ?? createCatalogQueryClient());
+  if (inherited && !client) return <>{children}</>;
   return <QueryClientProvider client={ownClient}>{children}</QueryClientProvider>;
 }

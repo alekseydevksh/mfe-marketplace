@@ -12,6 +12,7 @@ describe('Scenario: Type check', () => {
       | 'catalog/mocks'
       | 'cart/Routes'
       | 'cart/CartService'
+      | 'cart/CartStore'
       | 'cart/DebugCrash'
       | 'cart/mocks'
     >();

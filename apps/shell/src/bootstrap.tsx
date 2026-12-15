@@ -1,11 +1,13 @@
 import '@mp/ui/reset.css';
 import '@mp/ui/tokens.css';
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 
 import { initCartService, reportCartUnavailable } from './cart/init-cart-service';
+import { publishCartStore } from './cart/publish-cart-store';
 import { setupContracts } from './contracts-setup';
 import { mocksEnabled, startMocks } from './mocks/start-mocks';
 import { initSentry } from './observability/sentry';
@@ -41,10 +43,17 @@ async function main(): Promise<void> {
   // The cart service must listen before any route can emit `cart:add` (design.md gotcha 9).
   // If the cart remote is down the shell continues without it.
   const cart = await initCartService();
+  await publishCartStore();
+  // EXPERIMENT (Step 19, variant 1): one QueryClient for every remote.
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 30_000, refetchOnWindowFocus: false } },
+  });
 
   createRoot(container).render(
     <StrictMode>
-      <RouterProvider router={createAppRouter()} />
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={createAppRouter()} />
+      </QueryClientProvider>
     </StrictMode>,
   );
 

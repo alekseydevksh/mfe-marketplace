@@ -1,0 +1,15 @@
+{
+  "url": "http://localhost:4000/catalog",
+  "requests": 44,
+  "jsFiles": 22,
+  "jsGzipBytes": 607157,
+  "perPort": {
+    "4000": 318649,
+    "4001": 61478,
+    "4002": 163130,
+    "4003": 63900
+  },
+  "apiRequests": ["/api/products?sort=relevance&page=1", "/api/categories"],
+  "page": "false storePublished; 36 links/buttons; h1=Catalog",
+  "console": []
+}

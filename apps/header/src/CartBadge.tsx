@@ -2,6 +2,8 @@ import { emit } from '@mp/contracts';
 import { useEvent } from '@mp/contracts/react';
 import { Badge } from '@mp/ui';
 import { useEffect, useState } from 'react';
+import { useStore } from 'zustand';
+import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import styles from './Header.module.css';
 
@@ -12,7 +14,15 @@ export function formatBadgeCount(count: number): string {
 }
 
 /** Total cart quantity, driven only by `cart:updated` events (header spec, Cart badge). */
+const fallbackStore = createStore<{ items: { quantity: number }[] }>(() => ({ items: [] }));
+
+/** EXPERIMENT (Step 19, variant 1): reads the shared cart store published by the shell. */
 export function useCartQuantity(): number {
+  const shared = (globalThis as { __mpCartStore?: StoreApi<{ items: { quantity: number }[] }> })
+    .__mpCartStore;
+  const fromStore = useStore(shared ?? fallbackStore, (state) =>
+    state.items.reduce((sum, line) => sum + line.quantity, 0),
+  );
   const [quantity, setQuantity] = useState(0);
   useEvent('cart:updated', (payload) => setQuantity(payload.totalQuantity));
   // The listener is registered by `useEvent` before this effect runs (effects run in order),
@@ -20,7 +30,7 @@ export function useCartQuantity(): number {
   useEffect(() => {
     emit('cart:snapshot-request', {});
   }, []);
-  return quantity;
+  return shared ? fromStore : quantity;
 }
 
 export function CartBadge({ quantity }: { quantity: number }) {

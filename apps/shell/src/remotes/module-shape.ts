@@ -42,6 +42,7 @@ const SHAPE_CHECKS: Record<RemoteModuleId, (mod: Record<string, unknown>) => boo
   'catalog/Routes': (mod) => isComponent(mod.default),
   'cart/Routes': (mod) => isComponent(mod.default),
   'cart/CartService': (mod) => typeof mod.init === 'function',
+  'cart/CartStore': (mod) => isObject(mod.cartStore),
   'catalog/mocks': (mod) => Array.isArray(mod.handlers),
   'cart/mocks': (mod) => Array.isArray(mod.handlers),
 };

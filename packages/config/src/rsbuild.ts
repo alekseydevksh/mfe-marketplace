@@ -10,7 +10,15 @@ import { defaultAllowedOrigins, type RsbuildConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
 /** Libraries that are shared singletons at runtime (design.md 6.1). */
-export const SHARED_SINGLETONS = ['react', 'react-dom', 'react-router', 'msw'] as const;
+export const SHARED_SINGLETONS = [
+  'react',
+  'react-dom',
+  'react-router',
+  'msw',
+  // EXPERIMENT (Step 19, variant 1): shared state libraries.
+  '@tanstack/react-query',
+  'zustand',
+] as const;
 
 interface PackageJson {
   name?: string;

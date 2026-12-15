@@ -11,6 +11,7 @@ export default defineConfig(
       exposes: {
         './Routes': './src/exposes/routes.tsx',
         './CartService': './src/exposes/cart-service.ts',
+        './CartStore': './src/exposes/cart-store.ts',
         './mocks': './src/exposes/mocks.ts',
         ...debugCrashExposes(),
       },

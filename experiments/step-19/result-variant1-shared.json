@@ -1,0 +1,19 @@
+{
+  "url": "http://localhost:4000/catalog",
+  "requests": 49,
+  "jsFiles": 26,
+  "jsGzipBytes": 613440,
+  "perPort": {
+    "4000": 332908,
+    "4001": 62259,
+    "4002": 153545,
+    "4003": 64728
+  },
+  "apiRequests": [
+    "/api/4512602403766352/envelope/?sentry_version=7&sentry_key=2c17cbaa18922e602793f25945a9249f&sentry_client=sentry.javascript.react%2F11.27.0",
+    "/api/products?sort=relevance&page=1",
+    "/api/categories"
+  ],
+  "page": "36 links/buttons; h1=Catalog",
+  "console": []
+}

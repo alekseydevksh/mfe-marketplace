@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 18**
+**Current step: Step 19**
 
 ## How to use this file
 
@@ -372,16 +372,18 @@ Branch: `step/18-build-info-changesets` · Commit: `feat: add build metadata, ab
 - [x] Verify: CI-equivalent commands pass
   - `format:check`, `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check` run locally.
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`3d3ac4e feat: add build metadata, about page and changesets workflow` in `git log`)
 
 ## Step 19: State-sharing experiment (temporary branch)
 
 Reads: `design.md` D8, D10, 6.3
 Branch: human creates `experiment/shared-state` first, then `step/19-state-adr` for the docs · Commit: `docs: add ADR on state sharing between micro-frontends`
 
-- [ ] 19.1 (human) create and switch to branch `experiment/shared-state` before the agent starts
-- [ ] 19.2 Implement variant 1 on the experiment branch: share `@tanstack/react-query` and `zustand` as singletons, one `QueryClient` from the shell, the cart store exposed through a shared module for the badge
-- [ ] 19.3 Measure both variants: total gzipped JS on the catalog page, duplicated library bytes, request count, behavior when Query versions differ, how many places change when the cart store shape changes, independence of test and deploy
+- [x] 19.1 (human) create and switch to branch `experiment/shared-state` before the agent starts
+  - Exception for this run: the human allowed the agent to create the branch (`git switch -c experiment/shared-state` from `main`).
+- [x] 19.2 Implement variant 1 on the experiment branch: share `@tanstack/react-query` and `zustand` as singletons, one `QueryClient` from the shell, the cart store exposed through a shared module for the badge
+- [x] 19.3 Measure both variants: total gzipped JS on the catalog page, duplicated library bytes, request count, behavior when Query versions differ, how many places change when the cart store shape changes, independence of test and deploy
+  - Measured in headless Chromium against production builds on ports 4000-4003. Scripts and raw results: `experiments/step-19/` (experiment branch only). "Query versions differ" was reasoned from the Module Federation docs, not run.
 - [ ] 19.4 (human) keep the experiment branch pushed, do not merge; switch back to `main` and create `step/19-state-adr`
 - [ ] 19.5 On `main` only: write `docs/adr/0003-state-sharing-between-remotes.md` with a table of real numbers and a decision (events and per-remote state, and when shared state would be chosen)
 - [ ] Verify: the ADR contains measured numbers and a clear decision; `main` has no experiment code
