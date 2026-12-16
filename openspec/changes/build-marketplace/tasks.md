@@ -345,7 +345,9 @@ Plan mode: yes
 - [x] 17.4 `scripts/sentry-upload.mjs`: per app `sentry-cli sourcemaps inject` and `upload` with env vars only; enable source maps in production builds
 - [x] 17.5 `docs/adr/0005-sentry-in-federated-apps.md`
 - [ ] 17.6 Carried over from Step 0 (item 0.2): run `sentry-cli sourcemaps inject` on a built app first and confirm debug IDs appear in the JS files, then run `upload` with a real token (H3). Record the result in the ADR
-  - Not ticked. `inject` ran on a real build (with `PUBLIC_SOURCE_MAPS=true`) and debug IDs appear in the JS files and maps. `upload` was not run: no auth token yet (H3). Recorded in the ADR. To finish: `PUBLIC_SOURCE_MAPS=true pnpm build --force`, then `pnpm sentry:upload` with the token, then check a production-build crash in Sentry for readable frames.
+  - Not ticked: the real token is unproven. Earlier note: `inject` ran on a real build (with `PUBLIC_SOURCE_MAPS=true`) and debug IDs appear in the JS files and maps.
+  - 2026-12-16 (human, production builds, each remote built with its own `PUBLIC_ASSET_PREFIX`): `upload` succeeded for all four apps and a crash from `/about` shows readable frames (`src/exposes/debug-crash.tsx:6:13`) with `remote=catalog` and `remote_version=0.0.0`. But `sentry-cli` used the human's stored login, not `SENTRY_AUTH_TOKEN`, so the CI path is untested. Recorded in the ADR.
+  - To finish: `PUBLIC_SOURCE_MAPS=true` build of the four apps, then `SENTRY_FORCE_ENV_TOKEN=1 pnpm sentry:upload`. Then tick this item.
 - [x] Verify: without a DSN nothing is sent and nothing breaks; with a DSN (H3), a crash in the catalog debug component produces an event tagged `remote=catalog` (state clearly if you could not check this)
   - With a DSN: the human ran `pnpm dev` with `PUBLIC_ENABLE_DEBUG=true` and clicked the three crash buttons. `sentry issue events` showed three events tagged `remote=catalog|header|cart`, `module=<remote>/DebugCrash`, `error_kind=render`, `remote_version=unknown` (no `meta.json` before Step 18).
   - Without a DSN: covered by a unit test (`sentry.test.ts`: `Sentry.init` is not called), not checked in a browser.
@@ -482,24 +484,34 @@ Branch: `step/23-docs-release` · Commit: `docs: add readme, architecture notes 
   - "Clean clone" was a copy of the working tree in a scratch folder (without `node_modules`, `dist` and `.env*`, no `.git`), then `pnpm install --frozen-lockfile` and the full suite: `format:check`, `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check`, `e2e:build`, `e2e` (42 passed). Not a `git clone`, because nothing from this step is committed yet. The same suite then ran again in the working tree after the last code change.
 - [x] 23.4 Archive note: describe in `openspec/README.md` how `changes/build-marketplace/` can move to `changes/archive/` and which specs remain as current truth
   - Section "Archiving the finished change" in `openspec/README.md`. Nothing was moved.
-- [ ] Verify: a new reader can understand the project from the README alone; all checks are green from a clean clone
-  - Not ticked. Whether the README works for a new reader needs a human read (I wrote it, so I cannot judge it). All checks are green in a copy of the working tree (see 23.3). Tick after the human reads the README and the commit is on `main` with CI green.
+- [x] Verify: a new reader can understand the project from the README alone; all checks are green from a clean clone
+  - Human, 2026-12-16: read the README and confirmed it is fine. Checks: all green locally on `main` and in CI for `c3df934` on `main` (a fresh checkout), plus the copy-of-working-tree run in 23.3.
 - [x] Report presented
-- [ ] Committed by human (then H5: tag `v1.0.0` and create the release)
+- [x] Committed by human (`38dfc18` on `step/23-docs-release`, merged to `main` as `c3df934 docs: add readme, architecture notes and adrs`; then H5: tag `v1.0.0` and create the release)
 
 ---
 
 ## Final checklist (tick at the end)
 
-- [ ] Shell, header, catalog and cart each run alone and together
-- [ ] Remotes load from `remotes.json` at runtime
-- [ ] Only events, URL params and the shell connect the apps
-- [ ] `pnpm lint`, `typecheck`, `test`, `build`, `e2e` and `lint:boundaries-check` pass locally and in CI
+- [x] Shell, header, catalog and cart each run alone and together
+  - 2026-12-16, throwaway script on the e2e production builds: header, catalog and cart each opened alone on their port and rendered with no page errors. The shell alone (no remotes) rendered with fallbacks and no page errors. All four together: `e2e` 42 of 42.
+- [x] Remotes load from `remotes.json` at runtime
+  - `e2e/tests/independent-deploy.spec.ts` ("Changing a remote URL") passed on `main` (42 of 42).
+- [x] Only events, URL params and the shell connect the apps
+  - Enforced by the boundary lint rules; `pnpm lint` and `pnpm lint:boundaries-check` passed on `main`.
+- [x] `pnpm lint`, `typecheck`, `test`, `build`, `e2e` and `lint:boundaries-check` pass locally and in CI
+  - Locally on `main` (plus `format:check`). In CI: `gh run list` shows the run for `c3df934` on `main` as success.
 - [ ] Every pull request is checked automatically and `main` is protected
-- [ ] Boundary violations are caught by lint
-- [ ] Killing any single remote leaves a working app with a clear fallback
-- [ ] Errors in Sentry are tagged by remote and readable
-- [ ] `/about` shows versions per remote
-- [ ] One remote redeploys without touching the others
-- [ ] README has the diagram, trade-offs and the live demo link
+- [x] Boundary violations are caught by lint
+  - `pnpm lint:boundaries-check` passed on `main`.
+- [x] Killing any single remote leaves a working app with a clear fallback
+  - Throwaway script, one remote not served at a time: header down shows the static bar with "Retry header" and `/catalog` works; catalog down shows "The catalog could not be loaded. Your cart and checkout still work." and `/cart` works; cart down shows "The cart could not be loaded. You can keep browsing the catalog." and `/catalog` works. No uncaught page errors, footer present in all cases. E2E (repeatable) covers the header and catalog cases with Retry. The cart-down case and the standalone runs were checked once by hand with a script that is not in the repo.
+- [x] Errors in Sentry are tagged by remote and readable
+  - Step 17 (three remotes tagged) and 17.6 (readable frames in a production build). The CI upload path with `SENTRY_AUTH_TOKEN` is not yet proven (see 17.6).
+- [x] `/about` shows versions per remote
+  - Throwaway script on the e2e builds: `/about` has one row each for shell, header, catalog and cart with version, git SHA and build time. The live `meta.json` of each app answers too. Not covered by a repeatable e2e test (`AboutPage.test.tsx` covers the page in unit tests).
+- [x] One remote redeploys without touching the others
+  - Human check on the live demo, recorded in Step 21 (`50f23f0` deployed only `mp-catalog`). Local proof: `e2e/tests/independent-deploy.spec.ts`.
+- [x] README has the diagram, trade-offs and the live demo link
+  - One Mermaid diagram, the sections "Trade-offs and limitations" and "When NOT to use micro-frontends", and the link `https://mp-shell.pages.dev` (answers 200). The human read the README and confirmed it (Step 23 Verify).
 - [ ] Every decision in `design.md` is recorded and the Decision log is up to date
