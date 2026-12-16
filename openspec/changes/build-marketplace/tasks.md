@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 22**
+**Current step: Step 23**
 
 ## How to use this file
 
@@ -466,19 +466,25 @@ Branch: `step/22-session-stub` · Commit: `feat: add session events between shel
 - [x] Verify: signing in changes the header and pre-fills checkout; nothing imports across apps; CI-equivalent commands pass
   - `e2e` (42 passed, 5 new session tests) covers sign in, sign out, reload and the checkout pre-fill in a real browser. `format:check`, `lint`, `typecheck`, `test`, `build` and `lint:boundaries-check` pass. The look of the header (spacing next to the search field) was not checked by eye.
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`671e652 feat: add session events between shell, header and cart` in `git log`)
 
 ## Step 23: Documentation and release
 
 Reads: everything
 Branch: `step/23-docs-release` · Commit: `docs: add readme, architecture notes and adrs`
 
-- [ ] 23.1 README: what and why, live demo link, screenshot or GIF, Mermaid architecture diagram and app roles, horizontal vs vertical split, how communication works (events, URL, no shared store) with a short example, boundaries and contracts, resilience and observability, independent deploys, how to run locally (ports, mocks, env vars), trade-offs and limitations (no SSR/SEO, duplicated libraries, `@mp/ui` drift, operational complexity), when NOT to use micro-frontends, why not Next.js, testing and CI, and the AI workflow used (link to `openspec/`)
-- [ ] 23.2 Write remaining ADRs (0001, 0002, 0004) from the decisions in `design.md` and the Decision log; `docs/architecture.md`
-- [ ] 23.3 Final pass: remove dead code, check that every script in package.json works, run the full check suite and e2e from a clean clone
-- [ ] 23.4 Archive note: describe in `openspec/README.md` how `changes/build-marketplace/` can move to `changes/archive/` and which specs remain as current truth
+- [x] 23.1 README: what and why, live demo link, screenshot or GIF, Mermaid architecture diagram and app roles, horizontal vs vertical split, how communication works (events, URL, no shared store) with a short example, boundaries and contracts, resilience and observability, independent deploys, how to run locally (ports, mocks, env vars), trade-offs and limitations (no SSR/SEO, duplicated libraries, `@mp/ui` drift, operational complexity), when NOT to use micro-frontends, why not Next.js, testing and CI, and the AI workflow used (link to `openspec/`)
+  - `README.md`, with a screenshot of the live demo in `docs/img/catalog.png` (a screenshot, not a GIF). The live link is `https://mp-shell.pages.dev`. No CI badge: the README does not name the GitHub repository URL and the agent does not know it. The human can add the badge line after the first green run on `main`.
+- [x] 23.2 Write remaining ADRs (0001, 0002, 0004) from the decisions in `design.md` and the Decision log; `docs/architecture.md`
+  - ADR 0002 says the Next.js claims of D5 were not re-checked in Step 0 (`stack-verification.md` lists D5 as not checked).
+- [x] 23.3 Final pass: remove dead code, check that every script in package.json works, run the full check suite and e2e from a clean clone
+  - Dead code: `pages/Placeholder.tsx` was used only by the Not Found page and carried a stale comment. It is inlined and deleted, with a changeset (`@mp/shell` patch). No `TODO` or `FIXME` in the code. Scripts run: `dev` (earlier steps), `build`, `lint`, `typecheck`, `test`, `format:check`, `lint:boundaries-check`, `e2e:build`, `e2e`, `sentry:upload --dry-run` (after a build with `PUBLIC_SOURCE_MAPS=true`; without maps it exits 1 by design), `version-packages` (in a throwaway copy, since it edits files). `changeset` is interactive and was not run.
+  - "Clean clone" was a copy of the working tree in a scratch folder (without `node_modules`, `dist` and `.env*`, no `.git`), then `pnpm install --frozen-lockfile` and the full suite: `format:check`, `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check`, `e2e:build`, `e2e` (42 passed). Not a `git clone`, because nothing from this step is committed yet. The same suite then ran again in the working tree after the last code change.
+- [x] 23.4 Archive note: describe in `openspec/README.md` how `changes/build-marketplace/` can move to `changes/archive/` and which specs remain as current truth
+  - Section "Archiving the finished change" in `openspec/README.md`. Nothing was moved.
 - [ ] Verify: a new reader can understand the project from the README alone; all checks are green from a clean clone
-- [ ] Report presented
+  - Not ticked. Whether the README works for a new reader needs a human read (I wrote it, so I cannot judge it). All checks are green in a copy of the working tree (see 23.3). Tick after the human reads the README and the commit is on `main` with CI green.
+- [x] Report presented
 - [ ] Committed by human (then H5: tag `v1.0.0` and create the release)
 
 ---
