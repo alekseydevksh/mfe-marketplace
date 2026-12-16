@@ -15,6 +15,7 @@ import { useCart } from '../page/use-cart';
 import { type CartStore, cartStore } from '../store/cart-store';
 import styles from './CheckoutPage.module.css';
 import { saveLastOrder } from './last-order';
+import { useSessionName } from './use-session-name';
 
 type Status = 'idle' | 'pending' | 'failed';
 
@@ -27,10 +28,21 @@ const FIELDS: { name: CheckoutField; label: string; type: string; autoComplete: 
 export function CheckoutPage({ store = cartStore }: { store?: CartStore }) {
   const { items, totals, clear } = useCart(store);
   const navigate = useNavigate();
-  const [values, setValues] = useState({ name: '', email: '', address: '' });
+  const [typed, setTyped] = useState({ name: '', email: '', address: '' });
+  // Once the shopper edits the name, the session name no longer applies.
+  const [nameEdited, setNameEdited] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>('idle');
   const formRef = useRef<HTMLFormElement>(null);
+  const sessionName = useSessionName();
+  // The first name from the session pre-fills the field and stays: a later Sign out or another
+  // sign-in does not change a form the shopper may already have read. What was typed is never replaced.
+  const [prefill, setPrefill] = useState<string | undefined>(undefined);
+  if (prefill === undefined && sessionName !== undefined) {
+    setPrefill(sessionName);
+    setErrors(({ name: _name, ...rest }) => rest);
+  }
+  const values = { ...typed, name: nameEdited || prefill === undefined ? typed.name : prefill };
   // Set before the cart is cleared, so the "empty cart" redirect below never races the
   // navigation to the confirmation page.
   const ordered = useRef(false);
@@ -109,7 +121,8 @@ export function CheckoutPage({ store = cartStore }: { store?: CartStore }) {
 
   function handleChange(event: ChangeEvent<HTMLInputElement>): void {
     const { name, value } = event.target;
-    setValues((current) => ({ ...current, [name]: value }));
+    if (name === 'name') setNameEdited(true);
+    setTyped((current) => ({ ...current, [name]: value }));
   }
 
   const pending = status === 'pending';

@@ -161,3 +161,92 @@ describe('Header cart badge', () => {
     expect(screen.getByRole('link', { name: 'Cart' })).toBeTruthy();
   });
 });
+
+describe('Header session control', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function sessionChanged(user: { id: string; name: string } | null): void {
+    act(() => {
+      emit('session:changed', { user });
+    });
+  }
+
+  it('Signed out: shows Sign in', () => {
+    renderAt('/catalog');
+
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+  });
+
+  it('Sign in: pressing Sign in emits session:login-request, the name shows after session:changed', () => {
+    const requests: Event[] = [];
+    const listener = (event: Event) => requests.push(event);
+    window.addEventListener('mp:session:login-request', listener);
+    try {
+      renderAt('/catalog');
+      fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    } finally {
+      window.removeEventListener('mp:session:login-request', listener);
+    }
+    expect(requests).toHaveLength(1);
+    // Until the shell answers, the header still shows Sign in: it is driven only by events.
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+
+    sessionChanged({ id: 'u1', name: 'Ada Lovelace' });
+
+    expect(screen.getByText('Ada Lovelace')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
+  });
+
+  it('Sign out: pressing Sign out emits session:logout-request, Sign in is back after session:changed with null', () => {
+    const requests: Event[] = [];
+    const listener = (event: Event) => requests.push(event);
+    window.addEventListener('mp:session:logout-request', listener);
+    try {
+      renderAt('/catalog');
+      sessionChanged({ id: 'u1', name: 'Ada Lovelace' });
+      fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    } finally {
+      window.removeEventListener('mp:session:logout-request', listener);
+    }
+    expect(requests).toHaveLength(1);
+
+    sessionChanged(null);
+
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+    expect(screen.queryByText('Ada Lovelace')).toBeNull();
+  });
+
+  it('Reload: emits session:snapshot-request on mount and shows the user from the reply', () => {
+    const requests: Event[] = [];
+    const listener = (event: Event) => {
+      requests.push(event);
+      emit('session:changed', { user: { id: 'u1', name: 'Ada Lovelace' } });
+    };
+    window.addEventListener('mp:session:snapshot-request', listener);
+    try {
+      renderAt('/catalog');
+    } finally {
+      window.removeEventListener('mp:session:snapshot-request', listener);
+    }
+
+    expect(requests).toHaveLength(1);
+    expect(screen.getByText('Ada Lovelace')).toBeTruthy();
+  });
+
+  it('ignores an invalid session:changed event', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    renderAt('/catalog');
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent('mp:session:changed', { detail: { v: 1, user: { id: 'u1' } } }),
+      );
+    });
+
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+  });
+});

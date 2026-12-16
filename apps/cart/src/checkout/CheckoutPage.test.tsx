@@ -1,5 +1,5 @@
-import { configureContracts, on } from '@mp/contracts';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { configureContracts, emit, on } from '@mp/contracts';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
@@ -293,5 +293,87 @@ describe('ConfirmationPage', () => {
     await waitFor(() => {
       expect(screen.getByText(/\$123\.45/)).toBeTruthy();
     });
+  });
+});
+
+describe('CheckoutPage session', () => {
+  function signIn(name: string): void {
+    act(() => {
+      emit('session:changed', { user: { id: 'u1', name } });
+    });
+  }
+
+  it('Signed-in user: session:changed pre-fills the name', () => {
+    renderCheckout();
+    expect(screen.getByLabelText<HTMLInputElement>('Full name').value).toBe('');
+
+    signIn('Demo Shopper');
+
+    expect(screen.getByLabelText<HTMLInputElement>('Full name').value).toBe('Demo Shopper');
+  });
+
+  it('Late page: asks for the current user on mount with session:snapshot-request', () => {
+    const requests: Event[] = [];
+    const listener = (event: Event) => {
+      requests.push(event);
+      emit('session:changed', { user: { id: 'u1', name: 'Demo Shopper' } });
+    };
+    window.addEventListener('mp:session:snapshot-request', listener);
+    try {
+      renderCheckout();
+    } finally {
+      window.removeEventListener('mp:session:snapshot-request', listener);
+    }
+
+    expect(requests).toHaveLength(1);
+    expect(screen.getByLabelText<HTMLInputElement>('Full name').value).toBe('Demo Shopper');
+  });
+
+  it('Typed name wins: a later session:changed does not replace what the shopper typed', () => {
+    renderCheckout();
+    fill('Full name', 'Ada Lovelace');
+
+    signIn('Demo Shopper');
+
+    expect(screen.getByLabelText<HTMLInputElement>('Full name').value).toBe('Ada Lovelace');
+  });
+
+  it('Sign out on the page: the pre-filled name stays, the form is unchanged', () => {
+    renderCheckout();
+    signIn('Demo Shopper');
+
+    act(() => {
+      emit('session:changed', { user: null });
+    });
+
+    expect(screen.getByLabelText<HTMLInputElement>('Full name').value).toBe('Demo Shopper');
+  });
+
+  it('Another sign-in later: the first pre-filled name is kept', () => {
+    renderCheckout();
+    signIn('Demo Shopper');
+
+    signIn('Someone Else');
+
+    expect(screen.getByLabelText<HTMLInputElement>('Full name').value).toBe('Demo Shopper');
+  });
+
+  it('Pre-fill clears a stale name error shown before the user signed in', async () => {
+    renderCheckout();
+    submit();
+    expect(await screen.findByText('Enter your name.')).toBeTruthy();
+
+    signIn('Demo Shopper');
+
+    expect(screen.queryByText('Enter your name.')).toBeNull();
+    expect(screen.getByText('Enter your email.')).toBeTruthy();
+  });
+
+  it('Signed out: session:changed with null leaves the form unchanged', () => {
+    renderCheckout();
+    act(() => {
+      emit('session:changed', { user: null });
+    });
+    expect(screen.getByLabelText<HTMLInputElement>('Full name').value).toBe('');
   });
 });

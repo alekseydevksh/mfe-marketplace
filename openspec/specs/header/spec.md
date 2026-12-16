@@ -50,8 +50,16 @@ The header SHALL run alone (`pnpm --filter @mp/header dev`) in a bare page with 
 - **THEN** a page renders the header and search navigation works against the memory router
 
 ### Requirement: Session control (optional, Step 22)
-If the optional session step is implemented, the header SHALL show "Sign in" or the user name with "Sign out", driven only by `session:changed` and `session:login-request` events.
+If the optional session step is implemented, the header SHALL show "Sign in" or the user name with "Sign out", driven only by events. Pressing Sign in SHALL emit `session:login-request` and pressing Sign out SHALL emit `session:logout-request`. The header SHALL emit `session:snapshot-request` on mount and show the state from `session:changed`, never its own guess.
 
 #### Scenario: Sign in
 - **WHEN** the user presses Sign in
 - **THEN** the header emits `session:login-request` and shows the name after `session:changed`
+
+#### Scenario: Sign out
+- **WHEN** the user presses Sign out
+- **THEN** the header emits `session:logout-request` and shows Sign in after `session:changed` with no user
+
+#### Scenario: Session after reload
+- **WHEN** the page is reloaded while signed in
+- **THEN** the header emits `session:snapshot-request` and shows the name from the reply
