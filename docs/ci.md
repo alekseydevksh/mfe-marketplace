@@ -70,6 +70,8 @@ pnpm e2e
 pnpm --filter @mp/e2e exec playwright show-report        # after a failure
 ```
 
+Deployment is documented in [deployment.md](deployment.md).
+
 ## Reproduce CI locally
 
 ```sh
