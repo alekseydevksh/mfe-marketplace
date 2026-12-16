@@ -25,7 +25,8 @@
 - [x] H4. Before Step 21: create four Cloudflare Pages projects and add environment variables as described in `docs/deployment.md`
   - Done 2026-12-16: `mp-shell`, `mp-header`, `mp-catalog`, `mp-cart` on `*.pages.dev`, built from `main`, build watch paths set per app.
 - [ ] H5. After Step 23: tag `v1.0.0`, create the GitHub release
-- [ ] H6. Before the repository goes public: replace the copyright holder in `LICENSE` (now "mfe-marketplace contributors") with the real author or organization name (Step 1 review)
+- [x] H6. Before the repository goes public: replace the copyright holder in `LICENSE` (now "mfe-marketplace contributors") with the real author or organization name (Step 1 review)
+  - Done 2026-12-16: the copyright holder in `LICENSE` is now `alekseydevksh` (name given by the human).
 
 ---
 
