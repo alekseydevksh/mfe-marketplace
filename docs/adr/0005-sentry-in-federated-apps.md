@@ -27,12 +27,15 @@ Four apps share one page. If every remote called `Sentry.init`, the SDK instance
 
 ## Verification record (item 17.6)
 
-| Check                                                                     | Result                                                                                            |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `sentry-cli sourcemaps inject` on the built catalog (`apps/catalog/dist`) | Ran. Every JS file got a `//# debugId=` comment and every map a `debug_id` field.                 |
-| Hidden source maps in production builds                                   | Ran. `.map` files exist and the JS has no `sourceMappingURL`.                                     |
-| `sentry-cli sourcemaps upload` with a real token                          | **Not run.** No `SENTRY_AUTH_TOKEN` was available (human task H3).                                |
-| An event with `remote=catalog` arriving in Sentry                         | **Not run.** No DSN was available (H3). The tags are asserted in unit tests against a mocked SDK. |
+| Check                                                                        | Result                                                                                                                                                                                               |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sentry-cli sourcemaps inject` on production builds of all four apps         | Ran. Every JS file got a `//# debugId=` comment and every map a `debug_id` field (53 files in total).                                                                                                |
+| Hidden source maps in production builds                                      | Ran. `.map` files exist and the JS has no `sourceMappingURL`.                                                                                                                                        |
+| `sentry-cli sourcemaps upload` with the stored login of a human account      | Ran (2026-12-16): 8 shell, 11 header, 16 catalog and 18 cart files uploaded, and the `.map` files were removed from `dist/`.                                                                         |
+| `sentry-cli sourcemaps upload` with `SENTRY_AUTH_TOKEN` (the CI path)        | **Not run.** `sentry-cli` preferred the stored login (`Detected SENTRY_AUTH_TOKEN env var but using stored login`). Run once with `SENTRY_FORCE_ENV_TOKEN=1` to prove the token.                     |
+| A crash in the catalog debug component, production build, arriving in Sentry | Ran (2026-12-16). The stack is readable: `src/exposes/debug-crash.tsx:6:13` with the source lines. Tags: `remote=catalog`, `module=catalog/DebugCrash`, `error_kind=render`, `remote_version=0.0.0`. |
+
+`remote_version` was `unknown` in the earlier dev run (Step 17) and is `0.0.0` here: the tag comes from the remote's `meta.json`, which `pnpm build` writes (Step 18) and `pnpm dev` does not. The tag works; it only has a value for built remotes.
 
 ## Consequences
 
