@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 20**
+**Current step: Step 21**
 
 ## How to use this file
 
@@ -424,7 +424,7 @@ Branch: `step/20-e2e` · Commit: `test(e2e): add playwright flows for browsing, 
 - [x] Verify: `pnpm e2e` passes locally from a clean build; CI-equivalent commands pass
   - `pnpm e2e:build` then `pnpm e2e`: 37 passed. Three repeats with CI settings (`CI=1`, 2 workers): 111 of 111 passed. `format:check`, `lint`, `typecheck`, `test`, `build` and `lint:boundaries-check` pass.
 - [x] Report presented
-- [ ] Committed by human (then the human adds `e2e` to the required checks)
+- [x] Committed by human (`fe9bb2d test(e2e): add playwright flows for browsing, cart, checkout and failures` in `git log`; the human still adds `e2e` to the required checks)
 
 ## Step 21: Deployment and independent deploys
 
@@ -432,15 +432,19 @@ Reads: `design.md` 6.1 (caching, CORS), D18; `docs/ci.md`
 Branch: `step/21-deployment` · Commit: `chore(deploy): add cloudflare pages config and deployment guide`
 Plan mode: yes
 
-- [ ] 21.1 `public/_headers` in each remote: `Access-Control-Allow-Origin: *`, long immutable cache for hashed assets, `no-cache` for `mf-manifest.json` and `meta.json`
-- [ ] 21.2 Shell: `_headers` with `no-cache` for `remotes.json` and `index.html`; `_redirects` with `/* /index.html 200`
-- [ ] 21.3 Production `remotes.json` pointing to the deployed manifest URLs, selected by environment (not baked into the shell build)
-  - Step 0 note: each remote's production build must set `PUBLIC_ASSET_PREFIX` (its own deployed URL), otherwise the manifest `publicPath` is relative and the shell cannot load it (design.md section 7, item 11).
-- [ ] 21.4 Build commands and output directories per app documented; env vars (`PUBLIC_ENABLE_MOCKS=true`, Sentry vars) documented, no tokens committed
-- [ ] 21.5 `docs/deployment.md`: how to create the four projects (H4), how to verify independence (change the catalog, only the catalog redeploys, reload the shell and see the change), how to roll back one remote
-- [ ] Verify: production builds run locally with the production `remotes.json` pointed at local preview servers; CI-equivalent commands pass
+- [x] 21.1 `public/_headers` in each remote: `Access-Control-Allow-Origin: *`, long immutable cache for hashed assets, `no-cache` for `mf-manifest.json` and `meta.json`
+  - `apps/{header,catalog,cart}/public/_headers` (the header app got a new `public/`). `no-cache` is set per exact path, also on `mf-stats.json`, `/` and `/index.html`, never on `/*`: Pages joins the values of all matching rules, which would merge with `immutable`.
+- [x] 21.2 Shell: `_headers` with `no-cache` for `remotes.json` and `index.html`; `_redirects` with `/* /index.html 200`
+  - Deviation (code review): no `_redirects`. Pages falls back to `index.html` with 200 for unknown paths when there is no top-level `404.html` (Cloudflare docs, Serving Pages), and a `_redirects` catch-all would also answer missing `/static/*` files with HTML under the `immutable` rule. Each app has `public/static/404.html` so a missing hashed file gets a real 404. The fallback is not testable locally without Pages.
+- [x] 21.3 Production `remotes.json` pointing to the deployed manifest URLs, selected by environment (not baked into the shell build)
+  - Step 0 note: each remote's production build must set `PUBLIC_ASSET_PREFIX` (its own deployed URL), otherwise the manifest `publicPath` is relative and the shell cannot load it (design.md section 7, item 11). Documented as required in `docs/deployment.md`.
+  - `scripts/write-remotes.mjs`, run by the shell `build` script after `write-meta`: with `REMOTE_HEADER_URL`, `REMOTE_CATALOG_URL` and `REMOTE_CART_URL` set it writes `dist/remotes.json`; with none set it keeps the development file; with some set it fails. `REMOTE_*_URL` added to the Turborepo `build` env list.
+- [x] 21.4 Build commands and output directories per app documented; env vars (`PUBLIC_ENABLE_MOCKS=true`, Sentry vars) documented, no tokens committed
+- [x] 21.5 `docs/deployment.md`: how to create the four projects (H4), how to verify independence (change the catalog, only the catalog redeploys, reload the shell and see the change), how to roll back one remote
+- [x] Verify: production builds run locally with the production `remotes.json` pointed at local preview servers; CI-equivalent commands pass
+  - Four production builds with `PUBLIC_ASSET_PREFIX` on ports 4001 to 4003 and `REMOTE_*_URL` for the shell, served on 4000 to 4003 by a throwaway server that applies the real `_headers` (not committed; it also served `index.html` for unknown paths, which Pages does by default). Headless Chromium: `/` redirected to `/catalog`, 12 products, header rendered, `/about` listed all four apps, no console errors. `format:check`, `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check`, `e2e:build` and `e2e` (37 passed) pass.
 - [ ] Verify (human, after deploy): redeploying one remote does not redeploy the others and the change is visible after a shell reload
-- [ ] Report presented
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 22 (optional): Session stub

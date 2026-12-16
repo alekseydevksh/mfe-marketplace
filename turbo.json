@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["PUBLIC_*"],
+      "env": ["PUBLIC_*", "REMOTE_*_URL"],
       "outputs": ["dist/**"]
     },
     "dev": {

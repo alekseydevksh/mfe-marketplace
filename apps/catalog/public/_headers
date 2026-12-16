@@ -1,0 +1,26 @@
+# Cloudflare Pages headers for the catalog remote (Step 21, design.md 6.1, docs/deployment.md).
+# Pages joins the values of every matching rule, so Cache-Control is never set on /* :
+# it would be merged with the rules below and produce conflicting directives.
+
+# The shell on another origin loads this remote, so every file allows cross-origin reads.
+/*
+  Access-Control-Allow-Origin: *
+
+# Hashed assets never change: cache them for a year. A missing file under /static/ answers 404
+# (static/404.html) instead of the SPA fallback, which would cache index.html as a script.
+/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Files a redeploy replaces under the same name: always revalidate, or the shell loads a stale remote.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/mf-manifest.json
+  Cache-Control: no-cache
+/mf-stats.json
+  Cache-Control: no-cache
+/meta.json
+  Cache-Control: no-cache
+/mockServiceWorker.js
+  Cache-Control: no-cache
