@@ -249,6 +249,8 @@ Every `detail` is an envelope validated by Zod: `{ v: 1, ...payload }`. `v` is t
 | `ui:toast` | any | shell | `{ kind: 'info' \| 'success' \| 'error', message: string (max 140) }` |
 | `session:changed` (optional) | shell | any | `{ user: { id: string, name: string } \| null }` |
 | `session:login-request` (optional) | header | shell | `{}` |
+| `session:logout-request` (optional) | header | shell | `{}` |
+| `session:snapshot-request` (optional) | header, cart | shell | `{}` |
 
 `CartItem = { productId, title, unitPriceCents, imageUrl, quantity }`.
 
@@ -261,7 +263,7 @@ Every `detail` is an envelope validated by Zod: `{ v: 1, ...payload }`. `v` is t
 
 ### 3.8 Storage keys and env vars
 
-Storage: `mp:cart:v1` (cart), `mp:mock` (mock switch).
+Storage: `mp:cart:v1` (cart), `mp:mock` (mock switch), `mp:session:v1` (optional demo session, `sessionStorage`, shell only).
 
 Env vars (Rsbuild exposes `PUBLIC_*` to the client):
 
@@ -495,3 +497,10 @@ Append entries here when a decision changes or a new one is made. Newest last. F
 - Reason: the measured experiment (ADR 0003) showed +1 percent JavaScript, the same API requests and no duplicated library bytes on the catalog page, and the shared cart store coupled the header to the cart's store shape without a compile-time check.
 - Alternatives considered: shared Query only (revisit when a second remote uses Query); shared Zustand store (rejected).
 - Affects: D10, section 6.3, `docs/adr/0003-state-sharing-between-remotes.md`.
+
+### 2026-12-16, Step 22: Two more session events
+- Decision: add `session:logout-request` (header to shell) and `session:snapshot-request` (header and cart to shell), both `{}`, next to the two session events of 3.7. The shell answers a snapshot request with `session:changed`.
+- Reason: 3.7 had no way to sign out, and a remote that loads after the shell started (the header, the cart page) would miss the startup `session:changed`. The cart already solves the same problem with `cart:snapshot-request`.
+- Alternatives considered: one `session:login-request` event with an `action` field (changes an existing contract and the name lies); no snapshot (a header loaded late, or after a reload, would show Sign in while signed in).
+- Affects: 3.7, 3.8, `specs/header`, `specs/shell`, `specs/cart`.
+

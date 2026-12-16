@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-
 
 import { CartBadge, cartLabel, useCartQuantity } from './CartBadge';
 import styles from './Header.module.css';
+import { SessionControl } from './SessionControl';
 
 /** `/catalog?q=<term>` with every other param dropped; an empty term removes `q`. */
 export function searchUrl(term: string): string {
@@ -48,7 +49,7 @@ function SearchForm() {
   );
 }
 
-/** The `header/Header` remote: logo, navigation, search and cart badge. Knows nothing about the cart implementation. */
+/** The `header/Header` remote: logo, navigation, search, cart badge and session control. Knows nothing about the cart implementation. */
 export function Header() {
   const quantity = useCartQuantity();
 
@@ -67,6 +68,7 @@ export function Header() {
         </NavLink>
       </nav>
       <SearchForm />
+      <SessionControl />
     </Container>
   );
 }

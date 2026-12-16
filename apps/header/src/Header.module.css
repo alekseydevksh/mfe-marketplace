@@ -64,3 +64,14 @@
   outline: 2px solid var(--mp-color-focus);
   outline-offset: 2px;
 }
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-2);
+}
+
+.userName {
+  color: var(--mp-color-text);
+  font-weight: var(--mp-font-weight-bold);
+}

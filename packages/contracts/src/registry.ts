@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { CartItemSchema, cents } from './entities';
+import { CartItemSchema, cents, SessionUserSchema } from './entities';
 
 /** Maximum length of a toast message (design 3.7). */
 export const MAX_TOAST_LENGTH = 140;
@@ -23,11 +23,13 @@ const uiToastV1 = z.object({
   message: z.string().min(1).max(MAX_TOAST_LENGTH),
 });
 
-const sessionChangedV1 = z.object({
-  user: z.object({ id: z.string().min(1), name: z.string().min(1) }).nullable(),
-});
+const sessionChangedV1 = z.object({ user: SessionUserSchema.nullable() });
 
 const sessionLoginRequestV1 = z.object({});
+
+const sessionLogoutRequestV1 = z.object({});
+
+const sessionSnapshotRequestV1 = z.object({});
 
 /**
  * Every event of design 3.7.
@@ -45,6 +47,8 @@ export const eventRegistry = {
   // Optional events (design 3.7).
   'session:changed': { current: 1, versions: { 1: sessionChangedV1 } },
   'session:login-request': { current: 1, versions: { 1: sessionLoginRequestV1 } },
+  'session:logout-request': { current: 1, versions: { 1: sessionLogoutRequestV1 } },
+  'session:snapshot-request': { current: 1, versions: { 1: sessionSnapshotRequestV1 } },
 } as const;
 
 type Registry = typeof eventRegistry;

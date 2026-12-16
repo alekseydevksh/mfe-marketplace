@@ -11,6 +11,7 @@ import { mocksEnabled, startMocks } from './mocks/start-mocks';
 import { initSentry } from './observability/sentry';
 import { registerRemotesFromRegistry } from './remotes/registry';
 import { createAppRouter } from './router';
+import { initSession } from './session/session-service';
 
 // Sentry first, so errors during start-up are captured. A no-op without a DSN.
 initSentry({
@@ -19,6 +20,8 @@ initSentry({
   PUBLIC_APP_VERSION: import.meta.env.PUBLIC_APP_VERSION,
 });
 setupContracts();
+// The shell owns the session stub. It emits the stored state now and answers late requests.
+initSession();
 // Start fetching `remotes.json` now. A failure is not fatal: each RemoteBoundary shows an error
 // with Retry and loading a remote waits for the same registration.
 registerRemotesFromRegistry().catch((error: unknown) => {

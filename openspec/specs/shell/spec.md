@@ -66,6 +66,25 @@ The shell SHALL load and initialize `cart/CartService` before rendering routes. 
 - **WHEN** a product was added earlier and the user opens `/catalog`
 - **THEN** the header badge already shows the persisted quantity
 
+### Requirement: Session stub (optional, Step 22)
+If the optional session step is implemented, the shell SHALL own a demo session. It SHALL keep the user in memory and in `sessionStorage` (`mp:session:v1`), emit `session:changed` at startup, set the demo user on `session:login-request`, clear it on `session:logout-request`, and emit the current state on `session:snapshot-request`. No other app SHALL store or decide the session.
+
+#### Scenario: Login request
+- **WHEN** `session:login-request` is dispatched
+- **THEN** the shell stores the demo user and dispatches `session:changed` with that user
+
+#### Scenario: Logout request
+- **WHEN** `session:logout-request` is dispatched
+- **THEN** the shell clears the stored user and dispatches `session:changed` with no user
+
+#### Scenario: Session after reload
+- **WHEN** the page is reloaded in the same tab while signed in
+- **THEN** the shell dispatches `session:changed` with the stored user at startup
+
+#### Scenario: Late listener
+- **WHEN** `session:snapshot-request` is dispatched
+- **THEN** the shell dispatches `session:changed` with the current state
+
 ### Requirement: Mock API bootstrap
 When `PUBLIC_ENABLE_MOCKS` is true, the shell SHALL start the MSW worker before rendering, load `./mocks` from each remote that exposes it and register all handlers. A remote that is unavailable SHALL be skipped with a console warning.
 

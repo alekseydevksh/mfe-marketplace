@@ -60,6 +60,8 @@ const cases: Record<EventName, Case> = {
     invalid: [{}, { user: { id: 'u1' } }, { user: undefined }],
   },
   'session:login-request': { valid: [{}], invalid: [undefined] },
+  'session:logout-request': { valid: [{}], invalid: [undefined, null] },
+  'session:snapshot-request': { valid: [{}], invalid: [undefined, 'x'] },
 };
 
 describe.each(Object.keys(cases) as EventName[])('event %s', (name) => {

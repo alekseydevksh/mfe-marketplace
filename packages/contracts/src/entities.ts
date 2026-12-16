@@ -28,3 +28,7 @@ export const CartItemSchema = z.object({
   quantity: z.number().int().min(1).max(MAX_QUANTITY),
 });
 export type CartItem = z.infer<typeof CartItemSchema>;
+
+/** The signed-in user of the optional session stub (design 3.7, `session:changed`). */
+export const SessionUserSchema = z.object({ id: z.string().min(1), name: z.string().min(1) });
+export type SessionUser = z.infer<typeof SessionUserSchema>;

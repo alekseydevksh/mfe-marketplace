@@ -1,6 +1,6 @@
 # Tasks: build-marketplace
 
-**Current step: Step 21**
+**Current step: Step 22**
 
 ## How to use this file
 
@@ -20,8 +20,10 @@
 - [x] H1. Create the GitHub repository `mfe-marketplace` and run `git init`, set `origin`, make the initial commit of the spec pack on `main` (before Step 0)
   - Verified by the agent (read-only): `git log` shows `60a1e0e chore: add openspec brief, agent rules and stop hook` and `git remote -v` shows `origin`.
 - [ ] H2. After the first green CI run (Step 3): enable branch protection on `main` using `docs/ci.md`
-- [ ] H3. Before Step 17: create a Sentry project and put the DSN into your local `.env` (optional; the app works without it)
-- [ ] H4. Before Step 21: create four Cloudflare Pages projects and add environment variables as described in `docs/deployment.md`
+- [x] H3. Before Step 17: create a Sentry project and put the DSN into your local `.env` (optional; the app works without it)
+  - Done. Production too (2026-12-16): `PUBLIC_SENTRY_DSN` and `PUBLIC_SENTRY_ENV=demo` are set in the `mp-shell` Pages project. A test error thrown from the console of `mp-shell.pages.dev` arrived in Sentry with `environment=demo`. Source maps are not uploaded yet (17.6).
+- [x] H4. Before Step 21: create four Cloudflare Pages projects and add environment variables as described in `docs/deployment.md`
+  - Done 2026-12-16: `mp-shell`, `mp-header`, `mp-catalog`, `mp-cart` on `*.pages.dev`, built from `main`, build watch paths set per app.
 - [ ] H5. After Step 23: tag `v1.0.0`, create the GitHub release
 - [ ] H6. Before the repository goes public: replace the copyright holder in `LICENSE` (now "mfe-marketplace contributors") with the real author or organization name (Step 1 review)
 
@@ -443,21 +445,27 @@ Plan mode: yes
 - [x] 21.5 `docs/deployment.md`: how to create the four projects (H4), how to verify independence (change the catalog, only the catalog redeploys, reload the shell and see the change), how to roll back one remote
 - [x] Verify: production builds run locally with the production `remotes.json` pointed at local preview servers; CI-equivalent commands pass
   - Four production builds with `PUBLIC_ASSET_PREFIX` on ports 4001 to 4003 and `REMOTE_*_URL` for the shell, served on 4000 to 4003 by a throwaway server that applies the real `_headers` (not committed; it also served `index.html` for unknown paths, which Pages does by default). Headless Chromium: `/` redirected to `/catalog`, 12 products, header rendered, `/about` listed all four apps, no console errors. `format:check`, `lint`, `typecheck`, `test`, `build`, `lint:boundaries-check`, `e2e:build` and `e2e` (37 passed) pass.
-- [ ] Verify (human, after deploy): redeploying one remote does not redeploy the others and the change is visible after a shell reload
+- [x] Verify (human, after deploy): redeploying one remote does not redeploy the others and the change is visible after a shell reload
+  - Human, 2026-12-16: the comment-only catalog change (`50f23f0`) deployed only `mp-catalog`. `/about` showed a new SHA and build time for the catalog row only (`meta.json` of shell, header and cart stayed at `3cd9066`). Rolling `mp-catalog` back to the `3cd9066` deployment restored the old row; the shell and the other remotes were untouched. Agent check of the live site: `/` redirects to `/catalog` with 12 products, `/about` lists four apps, `/cart` opens by direct link, a missing `/static/...` file answers 404, no console errors.
 - [x] Report presented
-- [ ] Committed by human
+- [x] Committed by human (`3cd9066 chore(deploy): add cloudflare pages config and deployment guide` in `git log`)
 
 ## Step 22 (optional): Session stub
 
 Reads: `specs/header/spec.md` (Session control), `design.md` 3.7
 Branch: `step/22-session-stub` · Commit: `feat: add session events between shell, header and cart`
 
-- [ ] 22.1 Shell handles `session:login-request` by setting a demo user (memory plus `sessionStorage`) and emits `session:changed`; emits current state at startup and on request
-- [ ] 22.2 Header shows "Sign in" or the user name with "Sign out", driven only by events
-- [ ] 22.3 Checkout pre-fills the name when a user exists (cart listens to `session:changed`)
-- [ ] 22.4 Tests for event handling in header and shell
-- [ ] Verify: signing in changes the header and pre-fills checkout; nothing imports across apps; CI-equivalent commands pass
-- [ ] Report presented
+- [x] 22.1 Shell handles `session:login-request` by setting a demo user (memory plus `sessionStorage`) and emits `session:changed`; emits current state at startup and on request
+  - `apps/shell/src/session/session-service.ts`, started in `bootstrap.tsx`. Decision (human, 2026-12-16): two extra events, `session:logout-request` and `session:snapshot-request`, because 3.7 had no sign-out and a late header would miss the startup state. Recorded in the design.md Decision log; contracts have the schemas and tests.
+- [x] 22.2 Header shows "Sign in" or the user name with "Sign out", driven only by events
+  - `apps/header/src/SessionControl.tsx`.
+- [x] 22.3 Checkout pre-fills the name when a user exists (cart listens to `session:changed`)
+  - `apps/cart/src/checkout/use-session-name.ts`. Only the name is pre-filled, and a name the shopper edited is never replaced.
+- [x] 22.4 Tests for event handling in header and shell
+  - `session-service.test.ts` (shell), `Header.test.tsx` (header), `CheckoutPage.test.tsx` (cart), `schemas.test.ts` (contracts) and `e2e/tests/session.spec.ts`.
+- [x] Verify: signing in changes the header and pre-fills checkout; nothing imports across apps; CI-equivalent commands pass
+  - `e2e` (42 passed, 5 new session tests) covers sign in, sign out, reload and the checkout pre-fill in a real browser. `format:check`, `lint`, `typecheck`, `test`, `build` and `lint:boundaries-check` pass. The look of the header (spacing next to the search field) was not checked by eye.
+- [x] Report presented
 - [ ] Committed by human
 
 ## Step 23: Documentation and release

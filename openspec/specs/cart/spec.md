@@ -67,6 +67,10 @@ All money SHALL be integer cents. Subtotal is the sum of line totals. Shipping i
 - **WHEN** the user submits with an invalid email
 - **THEN** an error is announced for the email field and no request is sent
 
+#### Scenario: Signed-in user
+- **WHEN** a user is signed in (`session:changed` with a user) and the form name is empty
+- **THEN** the name field is pre-filled with the user's name, and a name the shopper already typed is never replaced
+
 #### Scenario: API failure
 - **WHEN** the order request fails with 500
 - **THEN** an error message with Retry is shown and the cart is kept
