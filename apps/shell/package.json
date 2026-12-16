@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "rsbuild dev",
-    "build": "rsbuild build && node ../../scripts/write-meta.mjs",
+    "build": "rsbuild build && node ../../scripts/write-meta.mjs && node ../../scripts/write-remotes.mjs",
     "preview": "rsbuild preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
